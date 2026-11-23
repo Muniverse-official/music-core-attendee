@@ -22,6 +22,8 @@ main,main:has(.art[hidden]){display:block;width:min(100%,46rem);min-height:0;mar
 .registration-page #reserve-notice{font-size:.92rem;font-weight:650}
 .registration-page #phone-hint{font-size:.86rem;margin:.65rem 0 .35rem}
 .registration-page .eligibility-notice{margin:.35rem 0 .8rem;color:var(--muted);font-size:.84rem;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.guide-checkin-venue,.guide-venue{color:var(--gold);font-size:.96rem;font-weight:750;margin:.25rem 0;line-height:1.5;word-break:keep-all}
+.guide-venue{margin-bottom:.8rem;color:#f8f2ec}
 
 /* Venue check-in: keep the result and number legible on a phone screen. */
 .selection-badge{display:inline-block;margin:1.15rem 0 .35rem;padding:.38rem .85rem;border:1px solid #b7dfc2;border-radius:999px;background:#183326;color:#c9f3d1;font-size:1.02rem;font-weight:800}

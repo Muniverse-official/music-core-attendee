@@ -56,6 +56,10 @@ try {
   assert.equal(await page.locator('#number').textContent(),'452');
   assert.equal(await page.locator('#download-confirmation').isVisible(),true);
   assert.equal(await page.locator('#consent-form').isVisible(),false);
+  assert.match(await page.locator('.guide-checkin-venue').textContent(),/경영센터.*투썸플레이스/);
+  assert.match(await page.locator('.guide-venue').textContent(),/미디어센터.*공개홀/);
+  assert.match(await page.locator('#guide-schedule').textContent(),/16:30–18:00.*451~500번/s);
+  assert.doesNotMatch(await page.locator('#attendance-list').textContent(),/정보 입력 기한/);
   await mkdir(path.join(base,'qa-screenshots'),{recursive:true});
   await page.screenshot({path:path.join(base,'qa-screenshots/enhypen-venue.png')});
   const priorReads = reads;

@@ -36,7 +36,7 @@ function renderTerms(id, terms) {
 }
 
 function renderAttendance(copy) {
-  const scheduleTimes = ['16:40–18:00','18:00–18:50','18:50–19:20','19:30–21:30'];
+  const scheduleTimes = ['16:30–18:00','18:00–18:50','18:50–19:20','19:30–21:30'];
   renderTerms('guide-schedule', scheduleTimes.map((time, i) => [time,copy.guideSchedule[i]]));
   byId('attendance-list').replaceChildren(...copy.guideSections.map(([label,items]) => {
     const group=document.createElement('div');
