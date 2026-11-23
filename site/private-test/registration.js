@@ -65,8 +65,6 @@ function render() {
   byId('number').textContent = winner?.number || '';
   byId('winner-nickname').textContent = winner?.nickname ? `${copy.nickname} · ${winner.nickname}` : '';
   byId('number-card').hidden = !primary || !winner.number;
-  byId('number-help').hidden = !winner?.agreed;
-  byId('download-confirmation').hidden = !primary || !winner.agreed || !winner.number || winner.preview;
   byId('winner-section').hidden = !winner;
   byId('attendance-info').hidden = reserve;
   byId('consent-requirement').hidden = Boolean(winner?.checkIn);
@@ -109,26 +107,6 @@ async function openRegistration() {
 
 form.addEventListener('change',()=>syncFields());
 byId('lookup-again').onclick = event => { if (busy) event.preventDefault(); else save(ticketKey,''); };
-byId('download-confirmation').onclick = async () => {
-  const button = byId('download-confirmation');
-  if (button.disabled || !ticket) return;
-  button.disabled = true;
-  byId('download-status').textContent = '';
-  let refreshed = false;
-  try {
-    // A saved image may outlive a withdrawal. Check the live roster each time.
-    const fresh = await request({action:'registration',ticket},true);
-    winner = fresh;
-    refreshed = true;
-    render();
-    if (fresh.selection !== 'primary' || !fresh.agreed || !fresh.number || fresh.preview) throw new Error('NOT_CONFIRMED');
-    const copy = {...translations[lang.value],...confirmationCopy[lang.value]};
-    await downloadConfirmationImage(fresh,copy);
-  } catch {
-    if (!refreshed) { winner = undefined; render(); }
-    byId('download-status').textContent = confirmationCopy[lang.value].confirmationUnavailable;
-  } finally { button.disabled = false; }
-};
 form.onsubmit = async event => {
   event.preventDefault();
   if (!winner || winner.preview || winner.agreed || winner.expired || busy || fields.disabled) return;

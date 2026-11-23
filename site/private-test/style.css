@@ -32,7 +32,4 @@ main,main:has(.art[hidden]){display:block;width:min(100%,46rem);min-height:0;mar
 #number-card>span{font-size:1.08rem;font-weight:750;color:#f1ceb0}
 #number-card strong{display:block;margin:.2rem 0;font-size:clamp(3.2rem,13vw,5.4rem);line-height:1.12;letter-spacing:.025em;color:#fff8ed;font-variant-numeric:tabular-nums;word-break:break-all}
 #winner-nickname{margin:.35rem 0;font-size:.91rem;font-weight:650;color:#f8f2ec;overflow-wrap:anywhere}
-#number-help{margin:.75rem auto 0;max-width:26rem;font-size:.88rem;line-height:1.55;color:#f1ceb0;word-break:keep-all}
-#download-confirmation{margin:.85rem 0 0;min-height:3.4rem;font-size:1rem}
-#download-status{color:#ffc1b6;font-size:.89rem}
 #winner-status[data-pending="true"]{color:#ffc1b6;font-weight:700}
