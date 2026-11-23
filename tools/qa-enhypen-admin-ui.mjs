@@ -122,7 +122,8 @@ try {
   await page.fill('#enhypenStartAt','2026-11-18T10:00');
   await page.fill('#enhypenEndAt','2026-11-19T17:00');
   await page.click('#enhypenScheduleSave');
-  await status('마감');
+  await status('현장 조회 가능 · 정보 입력 마감');
+  assert.match(await page.locator('#enhypenVisibilityNote').textContent(),/현장 조회 가능/);
   await page.click('#enhypenTestPause');
   await status('비공개');
   assert.deepEqual(actions('visibility').at(-1),{action:'visibility',open:false});
