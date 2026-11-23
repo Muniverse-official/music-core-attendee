@@ -4,7 +4,7 @@ import { wideBanner } from './wide-banner.ts';
 import { countryCodes } from './registration-countries.ts';
 
 const origin = 'https://muniverse-official.github.io';
-const revision = 'enhypen-weverse-birth-date-consent-1';
+const revision = 'enhypen-venue-confirmation-1';
 const noticeVersion = '2026-11-19-v3';
 const languages = ['ko','en','ja','zh-TW','zh-CN'];
 const legacyShowEnd = '2026-11-26T00:00:00+09:00';
@@ -93,7 +93,12 @@ async function announcement() {
   const endAt = row?.end_at ?? legacyShowEnd;
   const published = row?.is_open === true;
   const now = Date.now();
-  return {startAt, endAt, published, ended:published && now >= Date.parse(endAt), open:published && (!startAt || now >= Date.parse(startAt)) && now < Date.parse(endAt)};
+  const started = !startAt || now >= Date.parse(startAt);
+  const open = published && started && now < Date.parse(endAt);
+  // Keep result verification available at the venue after the original announcement
+  // ends. This does not extend the consent/submission window.
+  const lookupOpen = published && started && now < Date.parse(legacyShowEnd);
+  return {startAt, endAt, published, ended:published && now >= Date.parse(legacyShowEnd), open, lookupOpen};
 }
 
 async function openStatus() {
@@ -108,7 +113,7 @@ function scheduleTime(value: unknown) {
 }
 
 async function lookup(req: Request, body: Record<string, unknown>) {
-  const preview = !await openStatus();
+  const preview = !(await announcement()).lookupOpen;
   if (preview) {
     if (!req.headers.has('authorization')) throw new RequestError(403, 'ANNOUNCEMENT_CLOSED');
     await authorize(req);
@@ -122,10 +127,10 @@ async function lookup(req: Request, body: Record<string, unknown>) {
 }
 
 async function resultFor(hash: string, preview: boolean, includeEmail = false) {
-  const [record] = await db(`enhypen_winner_list?identity_hash=eq.${hash}&selection=in.(primary,reserve)&select=id,selection,winner_number,consent_deadline${includeEmail ? ',email,pii_box' : ''}&limit=1`);
+  const [record] = await db(`enhypen_winner_list?identity_hash=eq.${hash}&selection=in.(primary,reserve)&select=id,selection,winner_number,consent_deadline${includeEmail ? ',email,nickname,pii_box' : ''}&limit=1`);
   if (!record) return {selection:'none', preview};
   const [consent] = await db(`enhypen_winner_consent?winner_id=eq.${record.id}&notice_version=eq.${noticeVersion}&select=agreed_at`);
-  return {selection:record.selection, ...(record.selection === 'primary' ? {number:record.winner_number} : {}), agreed:Boolean(consent), deadline:record.consent_deadline, expired:Date.parse(record.consent_deadline) <= Date.now(), preview,...(includeEmail && !consent ? {contactEmail:record.email} : {})};
+  return {selection:record.selection, ...(includeEmail ? {nickname:record.nickname} : {}), ...(record.selection === 'primary' ? {number:record.winner_number} : {}), agreed:Boolean(consent), deadline:record.consent_deadline, expired:Date.parse(record.consent_deadline) <= Date.now(), preview,...(includeEmail && !consent ? {contactEmail:record.email} : {})};
 }
 
 async function ticketKey() {
@@ -148,7 +153,7 @@ async function registrationTicket(req: Request, input: unknown) {
   const valid = await crypto.subtle.verify('HMAC',await ticketKey(),signatureBytes,new TextEncoder().encode(`${hash}.${expires}.${mode}`));
   if (!valid) throw new RequestError(401,'SESSION_EXPIRED');
   if (mode === '1') await authorize(req);
-  else if (!await openStatus()) throw new RequestError(403,'ANNOUNCEMENT_CLOSED');
+  else if (!(await announcement()).lookupOpen) throw new RequestError(403,'ANNOUNCEMENT_CLOSED');
   return {hash,preview:mode==='1'};
 }
 
@@ -191,17 +196,18 @@ Deno.serve(async req => {
     try { body = JSON.parse(text); } catch { throw new RequestError(400, 'INVALID_REQUEST'); }
     const action = body?.action;
     if (action === 'preview') {
-      const {open:isOpen, ended} = await announcement();
-      const preview = !isOpen && req.headers.has('authorization');
+      const {lookupOpen, ended} = await announcement();
+      const preview = !lookupOpen && req.headers.has('authorization');
       if (preview) await authorize(req);
-      return respond(req, {ok:true, open:isOpen, ended, preview, ...(isOpen || preview ? {banner:body.artwork === 'wide' ? wideBanner : banner} : {})});
+      return respond(req, {ok:true, open:lookupOpen, ended, preview, ...(lookupOpen || preview ? {banner:body.artwork === 'wide' ? wideBanner : banner} : {})});
     }
     if (action === 'lookup') return respond(req, {ok:true, ...(await lookup(req, body))});
     if (action === 'registration') {
       const {hash,preview} = await registrationTicket(req,body.ticket);
       const result = await resultFor(hash,preview,true);
       if (result.selection === 'none') throw new RequestError(403,'WINNER_MISSING');
-      return respond(req,{ok:true,...result});
+      const status = await announcement();
+      return respond(req,{ok:true,...result,checkIn:status.lookupOpen && !status.open});
     }
     if (action === 'consent') return respond(req, {ok:true, ...(await consent(req, body))});
 

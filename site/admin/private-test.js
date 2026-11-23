@@ -26,7 +26,7 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
   <p id="enhypenVisibilityNote" class="muted small"></p>
   <form id="enhypenSchedule"><div class="section-head"><h3>발표 기간</h3><span class="badge">한국시간 KST</span></div>
     <div class="form-grid"><label>공개 시작시간 (한국시간)<input id="enhypenStartAt" type="datetime-local" required></label><label>마감시간 (한국시간)<input id="enhypenEndAt" type="datetime-local" required></label></div>
-    <p class="muted small">시작시간부터 마감시간 전까지만 당첨 결과를 조회할 수 있습니다. 비공개로 설정하면 기간 안에도 조회할 수 없습니다.</p>
+    <p class="muted small">발표 기간에는 당첨 조회와 정보 제출이 가능합니다. 발표 마감 후에도 11월 25일까지 현장 확인을 위한 당첨 조회만 가능합니다. 비공개로 전환하면 조회도 중단됩니다.</p>
     <button id="enhypenScheduleSave" type="submit">발표 기간 저장</button><p id="enhypenScheduleMessage" role="status" class="message"></p>
   </form><div class="divider"></div>
   <p id="enhypenTestMessage" role="status" class="message"></p>
@@ -85,13 +85,14 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
     const now = Date.now();
     const start = Date.parse(state.startAt);
     const end = Date.parse(state.endAt);
-    const status = !published ? '비공개' : now >= end ? '마감' : now < start ? '공개 예약 · 시작 전' : '공개 중';
+    const venueOpen = published && (!state.startAt || now >= start) && now < Date.parse('2026-11-26T00:00:00+09:00');
+    const status = !published ? '비공개' : venueOpen && now >= end ? '현장 조회 가능 · 정보 입력 마감' : now >= end ? '마감' : now < start ? '공개 예약 · 시작 전' : '공개 중';
     const badge = get('enhypenTestStatus');
     badge.textContent = status;
-    badge.classList.toggle('live', status === '공개 중');
+    badge.classList.toggle('live', status === '공개 중' || status.startsWith('현장 조회'));
     pause.textContent = published ? '비공개로 전환' : '공개로 전환';
     get('enhypenVisibilityNote').textContent = published
-      ? '공개 설정 · 공개. 지정한 기간에만 이용자가 조회할 수 있습니다.'
+      ? venueOpen && now >= end ? '공개 설정 · 현장 조회 가능. 개인정보 제출은 종료되었습니다.' : '공개 설정 · 공개. 발표 기간 중 당첨 조회와 정보 제출이 가능합니다.'
       : '공개 설정 · 비공개. 관리자 미리보기만 가능합니다.';
   }
   const scheduleChanged = () => Boolean(state && (startAt.value !== kstInput(state.startAt) || endAt.value !== kstInput(state.endAt)));

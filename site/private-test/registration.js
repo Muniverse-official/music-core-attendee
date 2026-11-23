@@ -36,7 +36,7 @@ function renderTerms(id, terms) {
 }
 
 function renderAttendance(copy) {
-  const scheduleTimes = ['16:30–18:00','18:00–18:50','18:50–19:20','19:30–21:30'];
+  const scheduleTimes = ['16:40–18:00','18:00–18:50','18:50–19:20','19:30–21:30'];
   renderTerms('guide-schedule', scheduleTimes.map((time, i) => [time,copy.guideSchedule[i]]));
   byId('attendance-list').replaceChildren(...copy.guideSections.map(([label,items]) => {
     const group=document.createElement('div');
@@ -49,19 +49,32 @@ function renderAttendance(copy) {
 }
 
 function render() {
-  const copy = {...translations[lang.value],...consentCopy[lang.value],...consentTerms[lang.value],...winnerGuide[lang.value]};
+  const copy = {...translations[lang.value],...consentCopy[lang.value],...consentTerms[lang.value],...winnerGuide[lang.value],...confirmationCopy[lang.value]};
   document.documentElement.lang = lang.value;
   document.querySelectorAll('[data-copy]').forEach(el => {el.textContent=copy[el.dataset.copy] || '';});
+  byId('title').textContent = copy[winner?.checkIn ? 'confirmationTitle' : 'registrationTitle'];
+  byId('winner-heading').textContent = copy[winner?.checkIn ? 'confirmationHeading' : 'winnerHeading'];
   byId('gate').textContent = copy[gateKey] || '';
   const reserve = winner?.selection === 'reserve';
+  const primary = winner?.selection === 'primary';
+  byId('selection-badge').hidden = !winner;
+  byId('selection-badge').textContent = copy[primary ? 'primaryBadge' : 'reserveBadge'] || '';
+  byId('selection-badge').dataset.selection = winner?.selection || '';
   byId('reserve-notice').hidden = !reserve || winner.agreed;
-  byId('reserve-notice').textContent = copy.reserveRegistration;
+  byId('reserve-notice').textContent = winner?.checkIn ? copy.reservePending : copy.reserveRegistration;
   byId('number').textContent = winner?.number || '';
-  byId('number-card').hidden = !winner?.number;
+  byId('winner-nickname').textContent = winner?.nickname ? `${copy.nickname} · ${winner.nickname}` : '';
+  byId('number-card').hidden = !primary || !winner.number;
+  byId('number-help').hidden = !winner?.agreed;
+  byId('download-confirmation').hidden = !primary || !winner.agreed || !winner.number || winner.preview;
   byId('winner-section').hidden = !winner;
   byId('attendance-info').hidden = reserve;
-  form.hidden = !winner || winner.agreed || winner.expired;
-  byId('winner-status').textContent = copy[message || (winner?.agreed ? (reserve ? 'reserveAccepted' : 'accepted') : winner?.expired ? 'expired' : '')] || '';
+  byId('consent-requirement').hidden = Boolean(winner?.checkIn);
+  byId('eligibility-notice').hidden = Boolean(winner?.checkIn);
+  form.hidden = !winner || winner.checkIn || winner.agreed || winner.expired;
+  const statusKey = winner?.agreed ? (reserve ? 'reserveAccepted' : 'accepted') : winner?.checkIn && primary ? 'primaryPending' : winner?.expired ? 'expired' : '';
+  byId('winner-status').textContent = copy[message || statusKey] || '';
+  byId('winner-status').dataset.pending = String(primary && winner.checkIn && !winner.agreed);
   byId('deadline').textContent = winner?.deadline && !winner.agreed ? `${copy.deadlineText} · ${new Intl.DateTimeFormat(lang.value,{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(winner.deadline))} (KST)` : '';
   byId('japan-safeguards').hidden = lang.value !== 'ja';
   byId('us-notice').hidden = lang.value !== 'en';
@@ -96,6 +109,26 @@ async function openRegistration() {
 
 form.addEventListener('change',()=>syncFields());
 byId('lookup-again').onclick = event => { if (busy) event.preventDefault(); else save(ticketKey,''); };
+byId('download-confirmation').onclick = async () => {
+  const button = byId('download-confirmation');
+  if (button.disabled || !ticket) return;
+  button.disabled = true;
+  byId('download-status').textContent = '';
+  let refreshed = false;
+  try {
+    // A saved image may outlive a withdrawal. Check the live roster each time.
+    const fresh = await request({action:'registration',ticket},true);
+    winner = fresh;
+    refreshed = true;
+    render();
+    if (fresh.selection !== 'primary' || !fresh.agreed || !fresh.number || fresh.preview) throw new Error('NOT_CONFIRMED');
+    const copy = {...translations[lang.value],...confirmationCopy[lang.value]};
+    await downloadConfirmationImage(fresh,copy);
+  } catch {
+    if (!refreshed) { winner = undefined; render(); }
+    byId('download-status').textContent = confirmationCopy[lang.value].confirmationUnavailable;
+  } finally { button.disabled = false; }
+};
 form.onsubmit = async event => {
   event.preventDefault();
   if (!winner || winner.preview || winner.agreed || winner.expired || busy || fields.disabled) return;

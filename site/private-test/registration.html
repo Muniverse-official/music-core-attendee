@@ -7,14 +7,15 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://kkaoerbblpuszptiibvo.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'">
   <title>ENHYPEN’S SPECIAL SHOW | 방청 당첨 확인</title>
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
   <script src="copy.js?v=19" defer></script>
   <script src="consent.js?v=20" defer></script>
   <script src="consent-terms.js?v=16" defer></script>
   <script src="winner-guide.js?v=14" defer></script>
   <script src="registration-countries.js?v=9" defer></script>
   <script src="winner-shared.js?v=16" defer></script>
-  <script src="registration.js?v=19" defer></script>
+  <script src="confirmation.js?v=1" defer></script>
+  <script src="registration.js?v=20" defer></script>
 </head>
 <body class="registration-page">
   <main>
@@ -27,11 +28,20 @@
       <h1 id="title" data-copy="registrationTitle"></h1>
       <p id="gate" role="status"></p>
 
-      <div id="outcome" tabindex="-1" aria-live="polite"><p id="reserve-notice" class="consent-requirement" hidden></p><div id="number-card" hidden><span data-copy="number"></span><strong id="number"></strong></div></div>
+      <div id="outcome" tabindex="-1" aria-live="polite">
+        <p id="selection-badge" class="selection-badge" hidden></p>
+        <p id="reserve-notice" class="consent-requirement" hidden></p>
+        <div id="number-card" hidden>
+          <span data-copy="number"></span><strong id="number"></strong>
+          <p id="winner-nickname"></p><p id="number-help" data-copy="venuePresent"></p>
+        </div>
+        <button id="download-confirmation" type="button" data-copy="downloadConfirmation" hidden></button>
+        <p id="download-status" role="status"></p>
+      </div>
       <section id="winner-section" aria-labelledby="winner-heading" hidden>
         <h2 id="winner-heading" data-copy="winnerHeading"></h2>
-        <p class="consent-requirement" data-copy="consentRequirement"></p>
-        <p class="eligibility-notice" data-copy="eligibilityNotice"></p>
+        <p id="consent-requirement" class="consent-requirement" data-copy="consentRequirement"></p>
+        <p id="eligibility-notice" class="eligibility-notice" data-copy="eligibilityNotice"></p>
         <p id="winner-status" role="status" tabindex="-1"></p><p id="deadline"></p>
         <form id="consent-form" autocomplete="off">
           <fieldset class="privacy consent-card"><legend data-copy="privacy"></legend><dl id="collection-terms"></dl><label class="check"><input id="collect-consent" type="checkbox" required><span data-copy="collectAgree"></span></label></fieldset>

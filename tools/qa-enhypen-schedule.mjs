@@ -76,6 +76,7 @@ assert.equal((await call({action:'preview'})).open,true);
 const result = await call({action:'lookup',email:winner.email,nickname:winner.nickname});
 assert.equal(result.number,'M1');
 assert(result.ticket);
+assert.equal((await call({action:'registration',ticket:result.ticket})).checkIn,false);
 const consentFields = {
   action:'consent', ticket:result.ticket, agreed:true, collectionAgreed:true,
   language:'ko', name:'Synthetic Winner', phoneMode:'KR', phone:'01012345678',
@@ -86,11 +87,24 @@ await call({...consentFields,version:'2026-11-13-v2'},false,400,'INVALID_FIELDS'
 await call({...consentFields,version:'2026-11-19-v3'});
 assert.equal(calls.filter(item=>item.path==='rpc/enhypen_record_consent_v2').at(-1).payload.p_version,'2026-11-19-v3');
 
-// An existing lookup ticket cannot submit after the cutoff or while private.
+// The result remains available for venue check-in after the consent deadline.
 now = Date.parse(endAt);
+assert.equal((await call({action:'preview'})).open,true);
+const venueResult = await call({action:'lookup',email:winner.email,nickname:winner.nickname});
+assert.equal(venueResult.number,'M1');
+const venueRegistration = await call({action:'registration',ticket:venueResult.ticket});
+assert.equal(venueRegistration.nickname,'Fan');
+assert.equal(venueRegistration.checkIn,true);
+await call({...consentFields,version:'2026-11-19-v3'},false,403,'ANNOUNCEMENT_CLOSED');
+// The published result stops at the end of the event day.
+now = Date.parse('2026-11-25T23:55:00+09:00');
+const lateResult = await call({action:'lookup',email:winner.email,nickname:winner.nickname});
+now = Date.parse('2026-11-26T00:00:00+09:00');
 assert.equal((await call({action:'preview'})).open,false);
 await call({action:'lookup',email:winner.email,nickname:winner.nickname},false,403,'ANNOUNCEMENT_CLOSED');
-await call({...consentFields,version:'2026-11-19-v3'},false,403,'ANNOUNCEMENT_CLOSED');
+await call({action:'registration',ticket:lateResult.ticket},false,403,'ANNOUNCEMENT_CLOSED');
+
+// Administrators may still turn off result lookup before the event.
 now = Date.parse('2026-11-20T09:10:00+09:00');
 await call({action:'visibility',open:false},true);
 state = await call({action:'state'},true);
