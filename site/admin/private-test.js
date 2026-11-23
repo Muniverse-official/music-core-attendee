@@ -36,7 +36,7 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
   <div class="filters"><input id="enhypenSearch" type="search" aria-label="이메일·닉네임·번호 검색" placeholder="이메일·닉네임·번호 검색"><select id="enhypenFilter" aria-label="정보 등록 상태"><option value="all">전체 상태</option><option value="agreed">등록 완료</option><option value="pending">미등록</option></select><span id="enhypenVisible" class="muted" aria-live="polite"></span></div>
   <div class="table-wrap" tabindex="0" aria-label="엔하이픈 당첨자 명단"><table><thead><tr><th>가입 이메일</th><th>닉네임</th><th>개인 당첨 번호</th><th>정보 등록 상태</th><th>이름</th><th>생년월일</th><th>국적</th><th>연락처</th><th>번호 구분</th><th>안내용 이메일</th><th>X 계정</th><th>관리</th></tr></thead><tbody id="enhypenTable"></tbody></table></div>
   <p id="enhypenEmpty" class="empty">등록된 명단이 없습니다.</p>
-  <dialog id="enhypenNumber" aria-labelledby="enhypenNumberTitle"><form id="enhypenNumberForm"><h2 id="enhypenNumberTitle"></h2><p id="enhypenNumberName"></p><label>개인 당첨 번호<input id="enhypenNumberValue" type="text" inputmode="text" pattern="[A-Za-z0-9]{1,16}" maxlength="16" required></label><label id="enhypenDeadlineWrap" hidden>정보 입력 기한 (한국시간)<input id="enhypenDeadline" type="datetime-local"></label><p class="muted small">다른 당첨자와 중복되지 않는 영문·숫자 1~16자를 입력하세요. (예: M1)</p><p id="enhypenNumberMessage" role="status" class="message"></p><div class="actions"><button id="enhypenNumberCancel" class="secondary" type="button">취소</button><button type="submit">저장</button></div></form></dialog>`;
+  <dialog id="enhypenNumber" aria-labelledby="enhypenNumberTitle"><form id="enhypenNumberForm"><h2 id="enhypenNumberTitle"></h2><p id="enhypenNumberName"></p><label>개인 당첨 번호<input id="enhypenNumberValue" type="text" inputmode="text" pattern="[A-Za-z0-9]{1,16}" maxlength="16" required></label><p class="muted small">현재 본 당첨 번호와 중복되지 않는 영문·숫자 1~16자를 입력하세요. 취소된 당첨자의 번호는 다시 사용할 수 있습니다.</p><p id="enhypenPromoteNote" class="muted small" hidden></p><p id="enhypenNumberMessage" role="status" class="message"></p><div class="actions"><button id="enhypenNumberCancel" class="secondary" type="button">취소</button><button type="submit">저장</button></div></form></dialog>`;
   dashboard.insertBefore(panel, settings);
   const fingerPanel = document.createElement('section');
   fingerPanel.className = 'finger-admin-pane';
@@ -189,10 +189,11 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
     get('enhypenNumberTitle').textContent = action === 'promote' ? '본 당첨 전환 및 번호 지정' : '개인 당첨 번호 수정';
     get('enhypenNumberName').textContent = row.nickname;
     numberInput.value = row.winner_number || '';
-    const deadline = get('enhypenDeadline');
-    get('enhypenDeadlineWrap').hidden = action !== 'promote';
-    deadline.required = action === 'promote';
-    deadline.value = new Date(Date.parse(row.consent_deadline || '2026-11-20T15:00:00+09:00') + 9*3600000).toISOString().slice(0,16);
+    const note = get('enhypenPromoteNote');
+    note.hidden = action !== 'promote';
+    note.textContent = row.consent
+      ? '기존에 등록한 방청자 정보가 그대로 유지됩니다.'
+      : '이 예비당첨자는 방청자 정보 미등록 상태입니다. 당첨자 페이지의 신규 정보 입력 기간은 종료되었습니다.';
     get('enhypenNumberMessage').textContent = '';
     dialog.showModal();
   }
@@ -328,8 +329,7 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
   get('enhypenNumberForm').onsubmit = event => {
     event.preventDefault();
     if (!editing) return;
-    const deadline = editing.action === 'promote' ? `${get('enhypenDeadline').value}:00+09:00` : undefined;
-    void run({...editing, number:numberInput.value.trim().toUpperCase(), deadline}, () => dialog.close());
+    void run({...editing, number:numberInput.value.trim().toUpperCase()}, () => dialog.close());
   };
   for (const id of ['enhypenSearch','enhypenFilter']) get(id).oninput = () => { if (state) renderList(); };
   function download(rows, filename) {

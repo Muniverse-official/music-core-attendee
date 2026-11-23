@@ -59,6 +59,16 @@ await context.route(origin+'/functions/v1/attendee-private-test', route => {
     current.published=body.open;
     return respond(route,{ok:true});
   }
+  if (body.action==='withdraw') {
+    winners.find(row=>row.id===body.id).selection='withdrawn';
+    return respond(route,{ok:true});
+  }
+  if (body.action==='promote') {
+    const row=winners.find(item=>item.id===body.id);
+    row.selection='primary';
+    row.winner_number=body.number;
+    return respond(route,{ok:true});
+  }
   assert.equal(body.action,'state');
   const open=current.published && fixedNow >= Date.parse(current.startAt) && fixedNow < Date.parse(current.endAt);
   return respond(route,{ok:true,open,published:current.published,startAt:current.startAt,endAt:current.endAt,winners});
@@ -139,8 +149,26 @@ try {
   assert.match(csv,/"이름","생년월일","연락처","개인 당첨 번호"/);
   assert.match(csv,/"Synthetic Name","2001-02-03","01012345678","M2"/);
   assert.doesNotMatch(csv,/Reserve Name|synthetic@example.invalid/);
+
+  // A cancelled number can be assigned to a registered reserve without an expired deadline field.
+  winners.push({id:'44444444-4444-4444-8444-444444444444',email:'seat462@example.invalid',nickname:'Seat 462',selection:'primary',winner_number:'462',consent:null});
+  await page.click('#enhypenTestRefresh');
+  await page.waitForFunction(()=>document.querySelector('#enhypenPrimaryCount')?.textContent==='3');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#enhypenTable tr').filter({hasText:'Seat 462'}).getByRole('button',{name:'방청 취소'}).click();
+  await page.waitForFunction(()=>document.querySelector('#enhypenPrimaryCount')?.textContent==='2');
+  await page.click('[data-enhypen-kind="reserve"]');
+  await page.getByRole('button',{name:'본 당첨 전환'}).click();
+  assert.equal(await page.locator('#enhypenDeadline').count(),0);
+  assert.match(await page.locator('#enhypenPromoteNote').textContent(),/기존에 등록한 방청자 정보/);
+  await page.fill('#enhypenNumberValue','462');
+  await page.locator('#enhypenNumberForm button[type="submit"]').click();
+  await page.locator('#enhypenNumber').waitFor({state:'hidden'});
+  assert.deepEqual(actions('promote').at(-1),{action:'promote',id:'33333333-3333-4333-8333-333333333333',number:'462'});
+  await page.click('[data-enhypen-kind="primary"]');
+  assert.match(await page.locator('#enhypenTable').textContent(),/Reserve.*462/s);
   assert.deepEqual(errors,[]);
-  console.log('PASS ENHYPEN admin KST schedule, separate publication, status transitions, unsaved guard');
+  console.log('PASS ENHYPEN admin schedule, replacement number and registered reserve promotion');
 } finally {
   await browser.close();
 }
