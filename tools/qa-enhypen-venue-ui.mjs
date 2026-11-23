@@ -53,6 +53,7 @@ async function lookup() {
 
 try {
   await lookup();
+  await page.locator('#lang').selectOption('ko');
   assert.equal(await page.locator('#number').textContent(),'452');
   assert.equal(await page.locator('#download-confirmation').isVisible(),true);
   assert.equal(await page.locator('#consent-form').isVisible(),false);
