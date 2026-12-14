@@ -26,6 +26,17 @@ await context.route(host+'/music-core-attendee/admin/**',async route=>{
  try{const body=await readFile(file);return route.fulfill({body,contentType:({'.html':'text/html','.js':'text/javascript','.css':'text/css'})[path.extname(file)]||'text/plain'});}catch{return route.fulfill({status:404});}
 });
 await context.route(origin+'/**',route=>route.abort());
+await context.route(host+'/music-core-attendee/finger-king/**',async route=>{
+ const relative=decodeURIComponent(new URL(route.request().url()).pathname.replace('/music-core-attendee/finger-king/',''))||'index.html';
+ const file=path.resolve(base,'site/finger-king',relative);
+ if(!file.startsWith(path.resolve(base,'site/finger-king')+path.sep))return route.abort();
+ try{const body=await readFile(file);return route.fulfill({body,contentType:({'.html':'text/html','.js':'text/javascript','.css':'text/css'})[path.extname(file)]||'text/plain'});}catch{return route.fulfill({status:404});}
+});
+await context.route(origin+'/functions/v1/finger-king?*',route=>{
+ const action=new URL(route.request().url()).searchParams.get('action');
+ if(action!=='admin-rounds')return route.abort();
+ return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':host,'access-control-allow-headers':'authorization,content-type'},body:JSON.stringify({rounds:[]})});
+});
 await context.route(origin+'/functions/v1/attendee-private-test',route=>{
  if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':host,'access-control-allow-headers':'authorization,content-type,x-admin-request'}});
  privateRequests.push(route.request().postDataJSON());
@@ -73,6 +84,10 @@ try{
  assert.equal(privateRequests.length,0);
  await page.getByRole('button',{name:'3. ENHYPEN'}).click();await page.waitForFunction(()=>document.querySelector('#privateTestTitle')?.textContent==='ENHYPEN'&&document.querySelector('#enhypenTestStatus')?.textContent==='비공개');
  assert.equal(privateRequests.length,1,'ENHYPEN data loads only on tab open');
+ await page.getByRole('button',{name:'5. 핑거왕중왕'}).click();
+ await page.locator('#fingerKingOfKingsPanel').waitFor({state:'visible'});
+ assert.equal(await page.locator('#fingerKingPanel').isVisible(),false);
+ await page.locator('#fingerKingOfKingsPanel').getByText('투표명 추가').first().waitFor();
  assert.deepEqual(pageErrors,[]);
  console.log('PASS scoped initial/program/round requests, no ENHYPEN prefetch, winner/attendee 50-row paging, delayed search, full filtered CSV');
 }finally{await browser.close()}
