@@ -152,8 +152,8 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
             <button type="button" className="text-button back-button" onClick={() => setView("lookup")}><span aria-hidden="true">←</span> {t.back}</button>}
           <h2 id="lookup-title">{t.delivery}</h2>
           <p className="card-intro">{t.deliveryHelp}</p>
-          <div className="selected-prize"><span>{result.round}</span><strong>{result.prize}</strong>
-            <small>{t.deadline} {formatKst(result.closeAt, language)}</small></div>
+          {!(king && preview) && <div className="selected-prize"><span>{result.round}</span><strong>{result.prize}</strong>
+            <small>{t.deadline} {formatKst(result.closeAt, language)}</small></div>}
           {preview && <p className="status-line" role="note">{previewNotice[language]}</p>}
           <DeliveryForm winner={result} language={language} previewCountry={preview?.country} onSuccess={() => {
             setResult({ ...result, status: "submitted", token: undefined });

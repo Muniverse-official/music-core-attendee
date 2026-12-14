@@ -9,7 +9,7 @@ const country = query.get("country") ?? "KR";
 const day = 86_400_000;
 const sample: WinnerMatch = {
   round: king ? "아이돌 핑거왕중왕 투표" : "아이돌 핑거왕 검수용 투표",
-  prize: king ? "왕중왕 경품 (목업)" : "경품 샘플",
+  prize: king ? "" : "경품 샘플",
   closeAt: Date.now() + 7 * day,
   purgeAt: null,
   territory: "world",
