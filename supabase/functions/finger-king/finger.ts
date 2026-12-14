@@ -5,6 +5,7 @@ export type Territory = "kr" | "world";
 export type Language = "ko" | "ja" | "en" | "zh-TW" | "zh-CN";
 export type RoundPhase = "draft" | "scheduled" | "open" | "closed" | "paused" | "completed";
 export type ClaimStatus = "open" | "closed" | "submitted" | "shipped";
+export type SelectionType = "primary" | "reserve";
 export type Round = {
   id: string;
   title: string;
@@ -20,7 +21,7 @@ export type Round = {
   paused_at: number | null;
   created_at: number;
 };
-export type RoundSummary = Round & { total: number; submitted: number; phase: RoundPhase };
+export type RoundSummary = Round & { total: number; submitted: number; reserve_total: number; phase: RoundPhase };
 export type LookupGroup = { id: string; name: string; kind: "prediction" | "king"; announceAt: number; closeAt: number };
 export type WinnerMatch = {
   round: string;
@@ -31,6 +32,7 @@ export type WinnerMatch = {
   krImport: boolean;
   twExpress: boolean;
   status: ClaimStatus;
+  selectionType: SelectionType;
   token?: string;
 };
 export type AdminWinner = {
@@ -38,6 +40,7 @@ export type AdminWinner = {
   account: string;
   nickname: string;
   prize: string;
+  selectionType: SelectionType;
   submittedAt: number | null;
   hasDelivery: boolean;
   hasPersonalData: boolean;

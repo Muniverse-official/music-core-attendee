@@ -2,8 +2,8 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ClientError, fetchStatus, post } from "./finger-client";
-import { countryCodes, formatKst, PRIVACY_URL, SUPPORT_EMAIL, internationalMailNotice, taiwanShippingNotice, shippingFields, type Language, type LookupGroup, type WinnerMatch } from "../../../supabase/functions/finger-king/finger";
-import { shippingCopy, winnerCopy } from "./winner-copy";
+import { countryCodes, formatKst, PRIVACY_URL, SUPPORT_EMAIL, internationalMailNotice, taiwanShippingNotice, shippingFields, type Language, type LookupGroup, type SelectionType, type WinnerMatch } from "../../../supabase/functions/finger-king/finger";
+import { reserveCopy, shippingCopy, winnerCopy } from "./winner-copy";
 
 type Release = { groups: LookupGroup[] };
 type DeliveryPreview = { country: string; sample: WinnerMatch };
@@ -32,6 +32,7 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
   const [error, setError] = useState("");
   const resultsAnchor = useRef<HTMLDivElement>(null);
   const selectedGroup = groups?.find((group) => group.id === groupId);
+  const reserve = result?.selectionType === "reserve" ? reserveCopy[language] : null;
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -147,19 +148,20 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
       <section className="event-card lookup-card" aria-labelledby="lookup-title">
         {view === "done" ? <div className="success-pane" ref={resultsAnchor} tabIndex={-1}>
           <span className="success-mark" aria-hidden="true">✓</span>
-          <h2 id="lookup-title">{t.sentTitle}</h2>
-          <p>{t.sentText}</p>
+          <h2 id="lookup-title">{reserve?.sentTitle ?? t.sentTitle}</h2>
+          <p>{reserve?.wait ?? t.sentText}</p>
           <button type="button" className="primary-button" onClick={() => setView("lookup")}>{t.done}</button>
         </div> : view === "delivery" && result ? <div ref={resultsAnchor} tabIndex={-1}>
           {preview ? <a className="text-button back-button" href={king ? "/music-core-attendee/finger-king-king/" : "/music-core-attendee/finger-king/"}><span aria-hidden="true">←</span> {t.lookup}</a> :
             <button type="button" className="text-button back-button" onClick={() => setView("lookup")}><span aria-hidden="true">←</span> {t.back}</button>}
-          <h2 id="lookup-title">{t.delivery}</h2>
-          <p className="card-intro">{t.deliveryHelp}</p>
+          {king && <p className="selection-status"><span className={"status-chip " + (reserve ? "reserve" : "open")}>{reserve?.label ?? t.statuses.open}</span></p>}
+          <h2 id="lookup-title">{reserve?.delivery ?? t.delivery}</h2>
+          <p className="card-intro">{reserve ? <>{reserve.intro} {reserve.wait}</> : t.deliveryHelp}</p>
           {!(king && preview) && <div className="selected-prize"><span>{result.round}</span><strong>{result.prize}</strong>
             <small>{t.deadline} {formatKst(result.closeAt, language)}</small></div>}
           {preview && <PreviewNote language={language} />}
-          <DeliveryForm winner={result} language={language} previewCountry={preview?.country} onSuccess={() => {
-            setResult({ ...result, status: "submitted", token: undefined });
+          <DeliveryForm winner={result} language={language} previewCountry={preview?.country} onSuccess={(selectionType) => {
+            setResult({ ...result, selectionType, status: "submitted", token: undefined });
             setView("done");
           }} />
         </div> : <>
@@ -206,11 +208,15 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
               <span>{kingEmpty[language][1]}</span>
             </> : t.empty}</div>}
             {result && <div className="lookup-result">
-              <div className="result-header"><strong>{result.round}</strong><span className={"status-chip " + result.status}>{t.statuses[result.status]}</span></div>
+              <div className="result-header"><strong>{result.round}</strong>
+                {reserve && <span className="status-chip reserve">{reserve.label}</span>}
+                {(!reserve || result.status !== "open") && <span className={"status-chip " + result.status}>{t.statuses[result.status]}</span>}
+              </div>
               <p>{result.prize}</p>
+              {reserve && <small>{reserve.wait}</small>}
               {result.status === "open" && <>
                 <small>{t.deadline} {formatKst(result.closeAt, language)}</small>
-                <button type="button" className="secondary-button" onClick={() => setView("delivery")}>{t.openForm} <span aria-hidden="true">→</span></button>
+                <button type="button" className="secondary-button" onClick={() => setView("delivery")}>{reserve?.delivery ?? t.openForm} <span aria-hidden="true">→</span></button>
               </>}
             </div>}
           </div>
@@ -252,7 +258,7 @@ const kingEmpty: Record<Language, [result: string, hint: string]> = {
 };
 
 function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
-  winner: WinnerMatch; language: Language; onSuccess: () => void; previewCountry?: string;
+  winner: WinnerMatch; language: Language; onSuccess: (selectionType: SelectionType) => void; previewCountry?: string;
 }) {
   const t = winnerCopy[language];
   const [country, setCountry] = useState(previewCountry ?? "");
@@ -264,6 +270,7 @@ function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
   }, [language]);
   const copy = shippingCopy[language];
   const fields = shippingFields(country, winner.krImport);
+  const purpose = winner.selectionType === "reserve" ? reserveCopy[language].purpose : t.purposeText;
   const postalPattern = fields.domestic ? "[0-9]{5}" : country === "JP" ? "[0-9]{3}-?[0-9]{4}" : undefined;
   const collectedItems = [...t.collectedItems];
   if (fields.koreanClearance) collectedItems.push(copy.clearance);
@@ -276,8 +283,8 @@ function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
     setError("");
     setPending(true);
     try {
-      await post("submit", { ...Object.fromEntries(form.entries()), token: winner.token, consent: form.has("consent") });
-      onSuccess();
+      const saved = await post<{ selectionType: SelectionType }>("submit", { ...Object.fromEntries(form.entries()), token: winner.token, consent: form.has("consent") });
+      onSuccess(saved.selectionType ?? winner.selectionType);
     } catch (err) {
       setError(err instanceof ClientError ? err.code : "service");
     } finally {
@@ -327,7 +334,7 @@ function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
     <section className="privacy-notice" aria-labelledby="privacy-title">
       <h3 id="privacy-title">{t.privacy}</h3>
       <dl>
-        <dt>{t.purpose}</dt><dd>{t.purposeText}{fields.koreanClearance || fields.taiwanEzWay ? " · " + copy.purpose : ""}</dd>
+        <dt>{t.purpose}</dt><dd>{purpose}{fields.koreanClearance || fields.taiwanEzWay ? " · " + copy.purpose : ""}</dd>
         <dt>{t.items}</dt>
         <dd>{collectedItems.map((item, index) => <Fragment key={item}>
           <span className="copy-phrase">{item}{index < collectedItems.length - 1 ? t.itemSeparator : ""}</span>

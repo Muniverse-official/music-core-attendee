@@ -212,6 +212,34 @@ const zhCN: typeof ko = {
 };
 export const winnerCopy: Record<Language, typeof ko> = { ko, ja, en, "zh-TW": zhTW, "zh-CN": zhCN };
 
+export const reserveCopy = {
+  ko: {
+    label: "예비 당첨", delivery: "배송지 사전 등록", intro: "추가 당첨에 대비해 배송지를 미리 등록해 주세요.",
+    sentTitle: "예비 당첨자 정보가 접수되었습니다.", wait: "추가 당첨이 확정되면 개별 안내합니다.",
+    purpose: "추가 당첨 시 경품 발송 및 배송 문의 대응",
+  },
+  en: {
+    label: "Waitlisted", delivery: "Enter your shipping address in advance", intro: "Enter your shipping address in case you are selected.",
+    sentTitle: "Your waitlist shipping details were received.", wait: "We’ll contact you directly if you are selected.",
+    purpose: "To ship the prize and respond to shipping inquiries if you are selected",
+  },
+  ja: {
+    label: "補欠当選", delivery: "お届け先の事前登録", intro: "繰り上げ当選に備えて、お届け先をご登録ください。",
+    sentTitle: "補欠当選のお届け先を受け付けました。", wait: "繰り上げ当選が決まり次第、個別にご連絡します。",
+    purpose: "繰り上げ当選時の賞品発送および配送に関するお問い合わせへの対応",
+  },
+  "zh-TW": {
+    label: "候補中獎", delivery: "預先登記寄送地址", intro: "請先登記寄送地址，以便遞補中獎後寄送獎品。",
+    sentTitle: "已收到您的候補寄送資料。", wait: "遞補中獎確定後，我們會個別通知您。",
+    purpose: "遞補中獎後寄送獎品及處理寄送相關問題",
+  },
+  "zh-CN": {
+    label: "候补中奖", delivery: "预先登记收货地址", intro: "请先登记收货地址，以便递补中奖后寄送奖品。",
+    sentTitle: "已收到您的候补收货信息。", wait: "递补中奖确认后，我们会单独通知您。",
+    purpose: "递补中奖后寄送奖品及处理配送相关问题",
+  },
+};
+
 export const shippingCopy = {
   ko: {
     domestic: "국내 배송지의 우편번호와 도로명주소를 입력해 주세요.",

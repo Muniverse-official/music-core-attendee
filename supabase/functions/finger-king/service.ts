@@ -1,10 +1,11 @@
-import { claimStatus, countryCodes, formatKst, fromKstInput, receiptRef, roundPhase, shippingFields, type AdminWinner, type Delivery, type LookupGroup, type Round, type Territory, type WinnerMatch } from "./finger.ts";
+import { claimStatus, countryCodes, formatKst, fromKstInput, receiptRef, roundPhase, shippingFields, type AdminWinner, type Delivery, type LookupGroup, type Round, type SelectionType, type Territory, type WinnerMatch } from "./finger.ts";
 
 type Input = Record<string, unknown>;
 type Winner = {
   id: string;
   round_id: string;
   prize: string;
+  selection_type: SelectionType;
   identity_box: string | null;
   delivery_box: string | null;
   submitted_at: number | null;
@@ -184,10 +185,10 @@ async function lookup(request: Request, input: Input) {
   const match = await matchingKey(account, nickname);
   await rateLimit(request, "lookup", now, 18, match);
   const row = await db().prepare(`
-    SELECT w.id, w.prize, w.submitted_at, w.shipped_at, r.title, r.kind, r.announce_at, r.close_at, r.purge_at, r.territory, r.kr_import, r.tw_express
+    SELECT w.id, w.prize, w.selection_type, w.submitted_at, w.shipped_at, r.title, r.kind, r.announce_at, r.close_at, r.purge_at, r.territory, r.kr_import, r.tw_express
     FROM finger_king.rounds r LEFT JOIN finger_king.winners w ON w.round_id = r.id AND w.match_key = ?
     WHERE r.id = ? AND ${visibleRound}
-  `).bind(match, groupId, now).first<Pick<JoinedWinner, "title" | "kind" | "announce_at" | "close_at" | "purge_at" | "territory" | "kr_import" | "tw_express" | "prize" | "submitted_at" | "shipped_at"> & { id: string | null }>();
+  `).bind(match, groupId, now).first<Pick<JoinedWinner, "title" | "kind" | "announce_at" | "close_at" | "purge_at" | "territory" | "kr_import" | "tw_express" | "prize" | "selection_type" | "submitted_at" | "shipped_at"> & { id: string | null }>();
   if (!row) throw new ApiError("group_unavailable", 409);
   if (row.announce_at > now) throw new ApiError("group_pending", 409);
   if (!row.id) return { result: null };
@@ -195,7 +196,7 @@ async function lookup(request: Request, input: Input) {
   const status = claimStatus(row.submitted_at, row.shipped_at, row.close_at, now);
   const result: WinnerMatch = {
     round: row.title, prize: row.prize, closeAt: row.close_at, purgeAt: row.purge_at,
-    territory: "world", krImport: row.kr_import === 1, twExpress: true, status,
+    territory: "world", krImport: row.kr_import === 1, twExpress: true, status, selectionType: row.selection_type,
     ...(status === "open" ? { token: await claimToken(row.id, now) } : {}),
   };
   return { result };
@@ -253,10 +254,10 @@ async function submit(request: Request, input: Input) {
     UPDATE finger_king.winners SET delivery_box = ?, submitted_at = ? WHERE id = ? AND submitted_at IS NULL AND identity_box IS NOT NULL
       AND EXISTS (SELECT 1 FROM finger_king.rounds r WHERE r.id = winners.round_id AND r.close_at > ?
         AND r.announce_at <= ? AND r.published_at IS NOT NULL AND r.paused_at IS NULL AND r.completed_at IS NULL AND (r.purge_at IS NULL OR r.purge_at > ?))
-    RETURNING submitted_at
-  `).bind(box, submittedAt, id, submittedAt, submittedAt, submittedAt).first<number>("submitted_at");
+    RETURNING submitted_at, selection_type
+  `).bind(box, submittedAt, id, submittedAt, submittedAt, submittedAt).first<{ submitted_at: number; selection_type: SelectionType }>();
   if (saved === null) throw new ApiError("changed", 409);
-  return { submittedAt: saved };
+  return { submittedAt: saved.submitted_at, selectionType: saved.selection_type };
 }
 
 async function purgeExpired(now = Date.now()) {
@@ -280,10 +281,11 @@ async function listRounds() {
   const now = Date.now();
   await purgeExpired(now);
   const rows = await db().prepare(`
-    SELECT r.*, COUNT(w.id) AS total, COUNT(w.submitted_at) AS submitted
+    SELECT r.*, COUNT(w.id) AS total, COUNT(w.submitted_at) AS submitted,
+      COUNT(w.id) FILTER (WHERE w.selection_type = 'reserve') AS reserve_total
     FROM finger_king.rounds r LEFT JOIN finger_king.winners w ON w.round_id = r.id GROUP BY r.id
     ORDER BY r.created_at DESC
-  `).all<Round & { total: number; submitted: number }>();
+  `).all<Round & { total: number; submitted: number; reserve_total: number }>();
   return { rounds: rows.results.map((row) => ({ ...row, phase: roundPhase(row, now) })) };
 }
 
@@ -333,10 +335,10 @@ async function publishRound(input: Input) {
   const result = await db().prepare(`
     UPDATE finger_king.rounds SET published_at = ? WHERE id = ? AND published_at IS NULL
       AND announce_at < close_at AND close_at > ? AND (purge_at IS NULL OR purge_at > close_at)
-      AND EXISTS (SELECT 1 FROM finger_king.winners WHERE round_id = rounds.id)
+      AND EXISTS (SELECT 1 FROM finger_king.winners WHERE round_id = rounds.id AND selection_type = 'primary')
     RETURNING id
   `).bind(Date.now(), id, Date.now()).first<string>("id");
-  if (!result) throw new ApiError("publish", 409, "발표 시각, 배송지 입력 마감과 당첨자 명단을 확인해 주세요.");
+  if (!result) throw new ApiError("publish", 409, "발표 시각, 배송지 입력 마감과 본 당첨자 명단을 확인해 주세요.");
   return { id };
 }
 
@@ -364,20 +366,27 @@ async function listWinners(input: Input) {
   await loadRound(id);
   await purgeExpired();
   const data = await db().prepare(`
-    SELECT id, prize, identity_box, delivery_box, submitted_at, delivery_box IS NOT NULL AS has_delivery
+    SELECT id, prize, selection_type, identity_box, delivery_box, submitted_at, delivery_box IS NOT NULL AS has_delivery
     FROM finger_king.winners WHERE round_id = ? ORDER BY submitted_at DESC NULLS LAST, registration_order LIMIT 1000
   `).bind(id).all<Winner & { has_delivery: number }>();
   const winners: AdminWinner[] = await Promise.all(data.results.map(async (row) => {
     const [account, nickname] = row.identity_box ? await reveal<string[]>(row.identity_box, "identity:" + row.id) : ["", ""];
     const delivery = row.delivery_box ? await reveal<Delivery>(row.delivery_box, "delivery:" + row.id) : null;
-    return { id: row.id, prize: row.prize, account, nickname, submittedAt: row.submitted_at, hasDelivery: Boolean(row.has_delivery), hasPersonalData: Boolean(row.identity_box || row.delivery_box), contactEmail: delivery?.contactEmail ?? "", xAccount: delivery?.xAccount ?? "" };
+    return { id: row.id, prize: row.prize, account, nickname, selectionType: row.selection_type, submittedAt: row.submitted_at, hasDelivery: Boolean(row.has_delivery), hasPersonalData: Boolean(row.identity_box || row.delivery_box), contactEmail: delivery?.contactEmail ?? "", xAccount: delivery?.xAccount ?? "" };
   }));
   return { winners };
+}
+
+function selectionForRound(round: Round, value: unknown): SelectionType {
+  if (value === undefined || value === "primary") return "primary";
+  if (round.kind === "king" && value === "reserve") return "reserve";
+  throw new ApiError("selection", 400, "이 투표에서 사용할 수 있는 당첨자 구분을 선택해 주세요.");
 }
 
 async function importWinners(input: Input) {
   const roundId = selectedId(input.id);
   const round = await loadRound(roundId);
+  const selectionType = selectionForRound(round, input.selectionType);
   if (round.published_at) throw new ApiError("locked", 409, "발표 전에 당첨자 명단을 등록해 주세요.");
   if (!Array.isArray(input.rows) || input.rows.length < 1 || input.rows.length > 500) {
     throw new ApiError("rows", 400, "1회에 1~500명의 당첨자를 등록할 수 있습니다.");
@@ -410,17 +419,34 @@ async function importWinners(input: Input) {
     const values = group.map(() => "(?, ?, ?, ?, ?, ?)").join(", ");
     inserts.push(db().prepare(`
       WITH candidates (id, round_id, account_key, match_key, identity_box, prize) AS (VALUES ${values})
-      INSERT INTO finger_king.winners (id, round_id, account_key, match_key, identity_box, prize)
-      SELECT * FROM candidates WHERE EXISTS (
+      INSERT INTO finger_king.winners (id, round_id, account_key, match_key, identity_box, prize, selection_type)
+      SELECT candidates.*, ?::text FROM candidates WHERE EXISTS (
         SELECT 1 FROM finger_king.rounds WHERE id = ? AND published_at IS NULL
       ) AND (SELECT COUNT(*) FROM finger_king.winners WHERE round_id = ?) + ? <= 1000
       ON CONFLICT (round_id, account_key) DO NOTHING
-    `).bind(...group.flat(), roundId, roundId, group.length));
+    `).bind(...group.flat(), selectionType, roundId, roundId, group.length));
   }
   const results = await db().batch(inserts);
   const inserted = results.reduce((total, result) => total + result.meta.changes, 0);
   if (!inserted && (await loadRound(roundId)).published_at) throw new ApiError("locked", 409, "발표가 설정되어 현재 명단을 수정할 수 없습니다.");
   return { inserted, skipped: rows.length - inserted };
+}
+
+async function promoteWinner(input: Input) {
+  const id = selectedId(input.id);
+  const roundId = selectedId(input.roundId);
+  if (input.confirm !== true) throw new ApiError("confirm", 400, "본 당첨으로 전환할 예비 당첨자를 확인해 주세요.");
+  const now = Date.now();
+  const promoted = await db().prepare(`
+    UPDATE finger_king.winners w SET selection_type = 'primary'
+    WHERE w.id = ? AND w.round_id = ? AND w.selection_type = 'reserve' AND w.identity_box IS NOT NULL
+      AND EXISTS (SELECT 1 FROM finger_king.rounds r WHERE r.id = w.round_id AND r.kind = 'king'
+        AND (r.purge_at IS NULL OR r.purge_at > ?)
+        AND (r.published_at IS NULL OR w.delivery_box IS NOT NULL OR (r.completed_at IS NULL AND r.close_at > ?)))
+    RETURNING w.id
+  `).bind(id, roundId, now, now).first<string>("id");
+  if (!promoted) throw new ApiError("promote", 409, "전환할 수 없습니다. 예비 명단과 배송지 제출 상태를 다시 확인해 주세요.");
+  return { id: promoted };
 }
 
 async function removeWinner(input: Input) {
@@ -460,19 +486,23 @@ async function exportDelivery(input: Input) {
   const id = selectedId(input.id);
   const now = Date.now();
   const round = await loadRound(id);
+  const selectionType = selectionForRound(round, input.selectionType);
   await purgeExpired(now);
   if (round.purge_at !== null && round.purge_at <= now) throw new ApiError("expired", 409, "배송지 보유 기한이 지났습니다.");
   const data = await db().prepare(`
     SELECT id, prize, delivery_box, submitted_at FROM finger_king.winners
-    WHERE round_id = ? AND delivery_box IS NOT NULL
+    WHERE round_id = ? AND selection_type = ? AND delivery_box IS NOT NULL
     ORDER BY submitted_at
-  `).bind(id).all<Winner>();
+  `).bind(id, selectionType).all<Winner>();
   const rows = await Promise.all(data.results.map(async (row) => {
     const d = await reveal<Delivery>(row.delivery_box!, "delivery:" + row.id);
     return [receiptRef(row.id), row.prize, d.recipient, d.phone, d.country, d.postal, d.region, d.city, d.address1, d.address2,
       formatKst(row.submitted_at!), d.clearanceCode, d.ezWayConfirmed ? "확인" : "", d.contactEmail, d.xAccount];
   }));
-  return { csv: csv([["접수번호", "경품명", "수령인", "연락처", "국가코드", "우편번호", "주·도", "도시", "기본주소", "상세주소", "접수 시각", "개인통관고유부호", "EZ WAY 준비 확인", "연락 가능한 이메일", "X(트위터) 계정"], ...rows]) };
+  const header = ["접수번호", "경품명", "수령인", "연락처", "국가코드", "우편번호", "주·도", "도시", "기본주소", "상세주소", "접수 시각", "개인통관고유부호", "EZ WAY 준비 확인", "연락 가능한 이메일", "X(트위터) 계정"];
+  return { csv: selectionType === "reserve"
+    ? csv([["당첨 구분", ...header], ...rows.map((row) => ["예비 당첨자", ...row])])
+    : csv([header, ...rows]) };
 }
 
 const adminActions: Record<string, (input: Input) => Promise<unknown>> = Object.freeze(Object.assign(Object.create(null), {
@@ -483,6 +513,7 @@ const adminActions: Record<string, (input: Input) => Promise<unknown>> = Object.
   "admin-complete": completeRound,
   "admin-winners": listWinners,
   "admin-import": importWinners,
+  "admin-promote": promoteWinner,
   "admin-remove": removeWinner,
   "admin-delete-personal-data": deletePersonalData,
   "admin-export": exportDelivery,

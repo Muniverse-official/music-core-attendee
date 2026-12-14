@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -19,6 +19,16 @@ const winners={
  [b]:Array.from({length:2},(_,i)=>({id:'draft-'+i,round_id:b,email:`draft${i}@example.invalid`,nickname:`DRAFT-${i}`,selection_type:'primary',submitted:false})),
  [c]:Array.from({length:3},(_,i)=>({id:'fan-'+i,round_id:c,email:`fan${i}@example.invalid`,nickname:`FAN-${i}`,selection_type:'primary',submitted:false}))
 };
+const kingId = '44444444-4444-4444-8444-444444444444';
+const kingDraftId = '55555555-5555-4555-8555-555555555555';
+const kingRoster = [
+ { id:'60000001-6666-4666-8666-666666666666', nickname:'본 당첨 예시', selectionType:'primary', hasDelivery:true },
+ { id:'60000002-6666-4666-8666-666666666666', nickname:'예비 당첨 예시 A', selectionType:'reserve', hasDelivery:true },
+ { id:'60000003-6666-4666-8666-666666666666', nickname:'예비 당첨 예시 B', selectionType:'reserve', hasDelivery:false },
+].map((row,index)=>({ ...row, account:`king${index+1}@example.invalid`, prize:'경품 예시', hasPersonalData:true,
+ submittedAt:row.hasDelivery?Date.now()-30000:null, contactEmail:row.hasDelivery?`contact${index+1}@example.invalid`:'', xAccount:'' }));
+const kingDraftRoster = [];
+const kingRequests = [];
 await context.route(host+'/music-core-attendee/admin/**',async route=>{
  const relative=decodeURIComponent(new URL(route.request().url()).pathname.replace('/music-core-attendee/admin/',''))||'index.html';
  const file=path.resolve(base,'site/admin',relative);
@@ -32,10 +42,33 @@ await context.route(host+'/music-core-attendee/finger-king/**',async route=>{
  if(!file.startsWith(path.resolve(base,'site/finger-king')+path.sep))return route.abort();
  try{const body=await readFile(file);return route.fulfill({body,contentType:({'.html':'text/html','.js':'text/javascript','.css':'text/css'})[path.extname(file)]||'text/plain'});}catch{return route.fulfill({status:404});}
 });
-await context.route(origin+'/functions/v1/finger-king?*',route=>{
- const action=new URL(route.request().url()).searchParams.get('action');
- if(action!=='admin-rounds')return route.abort();
- return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':host,'access-control-allow-headers':'authorization,content-type'},body:JSON.stringify({rounds:[]})});
+await context.route(origin+'/functions/v1/finger-king?*',async route=>{
+ const request=route.request();
+ const headers={'access-control-allow-origin':host,'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'POST,OPTIONS'};
+ if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+ assert.equal(request.headers().authorization,'Bearer '+'a'.repeat(64));
+ const action=new URL(request.url()).searchParams.get('action'), body=request.postDataJSON();
+ kingRequests.push({action,body});
+ let response;
+ if(action==='admin-rounds'){
+  const now=Date.now();
+  response={rounds:[
+   {id:kingId,title:'아이돌 핑거왕중왕 투표 (검수용)',kind:'king',phase:'open',published_at:now-120000,announce_at:now-120000,close_at:now+3600000,total:kingRoster.length,submitted:2,reserve_total:kingRoster.filter(row=>row.selectionType==='reserve').length},
+   {id:kingDraftId,title:'예비 명단 등록 검수',kind:'king',phase:'draft',published_at:null,total:kingDraftRoster.length,submitted:0,reserve_total:kingDraftRoster.length},
+  ]};
+ }else if(action==='admin-winners')response={winners:body.id===kingId?kingRoster:kingDraftRoster};
+ else if(action==='admin-export')response={csv:'접수번호\r\n검수용\r\n'};
+ else if(action==='admin-promote'){
+  const winner=kingRoster.find(row=>row.id===body.id&&row.selectionType==='reserve');
+  assert(winner&&body.roundId===kingId&&body.confirm===true);
+  winner.selectionType='primary'; response={id:winner.id};
+ }else if(action==='admin-import'){
+  assert.equal(body.id,kingDraftId); assert.equal(body.selectionType,'reserve');
+  const [[account,nickname,prize]]=body.rows;
+  kingDraftRoster.push({id:'76666666-6666-4666-8666-666666666666',account,nickname,prize,selectionType:'reserve',hasPersonalData:true});
+  response={inserted:1,skipped:0};
+ }else throw new Error('Unexpected King of Kings action: '+action);
+ return route.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify(response)});
 });
 await context.route(origin+'/functions/v1/attendee-private-test',route=>{
  if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':host,'access-control-allow-headers':'authorization,content-type,x-admin-request'}});
@@ -85,9 +118,34 @@ try{
  await page.getByRole('button',{name:'3. ENHYPEN'}).click();await page.waitForFunction(()=>document.querySelector('#privateTestTitle')?.textContent==='ENHYPEN'&&document.querySelector('#enhypenTestStatus')?.textContent==='비공개');
  assert.equal(privateRequests.length,1,'ENHYPEN data loads only on tab open');
  await page.getByRole('button',{name:'5. 핑거왕중왕'}).click();
- await page.locator('#fingerKingOfKingsPanel').waitFor({state:'visible'});
+ const kingPanel=page.locator('#fingerKingOfKingsPanel');
+ await kingPanel.waitFor({state:'visible'});
  assert.equal(await page.locator('#fingerKingPanel').isVisible(),false);
- await page.locator('#fingerKingOfKingsPanel').getByText('투표명 추가').first().waitFor();
+ const kingList=kingPanel.locator('.winner-table tbody');
+ await kingList.getByText('본 당첨 예시',{exact:true}).waitFor();
+ assert.equal(await kingList.locator('tr').count(),1);
+ await Promise.all([page.waitForEvent('download'),kingPanel.getByRole('button',{name:'배송용 CSV ↓',exact:true}).click()]);
+ assert.equal(kingRequests.findLast(call=>call.action==='admin-export').body.selectionType,'primary');
+ await kingPanel.getByRole('button',{name:'예비 당첨자 (2)',exact:true}).click();
+ assert.equal(await kingList.locator('tr').count(),2);
+ assert.equal(await kingList.getByText('본 당첨 예시',{exact:true}).count(),0);
+ await page.setViewportSize({width:1440,height:900});
+ await mkdir(path.join(base,'qa-screenshots'),{recursive:true});
+ await page.screenshot({path:path.join(base,'qa-screenshots/king-admin-reserve.png'),fullPage:true});
+ await Promise.all([page.waitForEvent('download'),kingPanel.getByRole('button',{name:'예비 제출 정보 CSV ↓',exact:true}).click()]);
+ assert.equal(kingRequests.findLast(call=>call.action==='admin-export').body.selectionType,'reserve');
+ const reserveRow=kingList.getByRole('row').filter({hasText:'예비 당첨 예시 A'});
+ page.once('dialog',dialog=>dialog.accept());
+ await reserveRow.getByRole('button',{name:'본 당첨자로 전환'}).click();
+ await kingPanel.getByRole('button',{name:'예비 당첨자 (1)',exact:true}).waitFor();
+ assert.equal(await kingList.locator('tr').count(),1);
+ await kingPanel.getByRole('button',{name:'본 당첨자 (2)',exact:true}).click();
+ await kingList.getByText('예비 당첨 예시 A',{exact:true}).waitFor();
+ await kingPanel.getByRole('button',{name:/예비 명단 등록 검수/}).click();
+ await kingPanel.getByRole('button',{name:'예비 당첨자 (0)',exact:true}).click();
+ await kingPanel.getByLabel('등록할 명단').fill('draft@example.invalid,예비 등록 예시,경품 예시');
+ await kingPanel.getByRole('button',{name:'예비 당첨자 등록',exact:true}).click();
+ await kingList.getByText('예비 등록 예시',{exact:true}).waitFor();
  assert.deepEqual(pageErrors,[]);
- console.log('PASS scoped initial/program/round requests, no ENHYPEN prefetch, winner/attendee 50-row paging, delayed search, full filtered CSV');
+ console.log('PASS scoped admin requests, winner and attendee paging, filtered CSV, and King of Kings reserve registration, exports and promotion');
 }finally{await browser.close()}
