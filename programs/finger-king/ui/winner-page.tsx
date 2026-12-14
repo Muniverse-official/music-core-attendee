@@ -35,8 +35,8 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = king ? "아이돌 핑거왕중왕 | 당첨자 발표" : `${t.program} | ${t.title}`;
-  }, [language, t.program, t.title, king]);
+    document.title = king ? `${t.program} | ${t.kingTitle}` : `${t.program} | ${t.title}`;
+  }, [language, t.program, t.title, t.kingTitle, king]);
 
   useEffect(() => {
     if (view !== "lookup") resultsAnchor.current?.focus();
@@ -137,7 +137,7 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
         <img className="finger-logo" src="/music-core-attendee/finger-king/assets/finger-king-logo.png" alt={t.program} width="153" height="147" />
         <div className="hero-copy">
           <p className="hero-kicker">{king ? "KING OF FINGER KINGS" : t.prediction}</p>
-          <h1 id="event-title">{king ? "핑거왕중왕 당첨자 발표" : t.title}</h1>
+          <h1 id="event-title">{king ? t.kingTitle : t.title}</h1>
         </div>
         <img className="hero-trophy" src="/music-core-attendee/finger-king/assets/golden-finger.png" alt="" width="173" height="196" />
       </section>
@@ -161,7 +161,7 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
           }} />
         </div> : <>
           <h2 id="lookup-title">{t.lookup}</h2>
-          <p className="card-intro lookup-intro">{king ? "Muniverse 가입 이메일과 닉네임으로 왕중왕 투표 당첨 여부를 확인해 주세요." : t.lookupHelp}</p>
+          <p className="card-intro lookup-intro">{king ? t.kingLookupHelp : t.lookupHelp}</p>
           {previewEmpty && <p className="status-line" role="note">{previewNotice[language]}</p>}
           <div className="lookup-help">
             <p className="lookup-help-title">{t.accountHelp.title}</p>

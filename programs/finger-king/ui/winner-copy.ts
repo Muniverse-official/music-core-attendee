@@ -2,8 +2,8 @@ import type { ClaimStatus, Language } from "../../../supabase/functions/finger-k
 
 const ko = {
   program: "아이돌 핑거왕", footer: "하단 메뉴",
-  title: "당첨자 발표", prediction: "골든 핑거 예측 투표",
-  lookup: "당첨자 조회", lookupHelp: "뮤니버스 가입 이메일과 닉네임으로\n당첨 여부를 확인해 주세요.",
+  title: "당첨자 발표", kingTitle: "핑거왕중왕 당첨자 발표", prediction: "골든 핑거 예측 투표",
+  lookup: "당첨자 조회", lookupHelp: "뮤니버스 가입 이메일과 닉네임으로\n당첨 여부를 확인해 주세요.", kingLookupHelp: "Muniverse 가입 이메일과 닉네임으로 왕중왕 투표 당첨 여부를 확인해 주세요.",
   accountHelp: {"title":"계정 정보 확인 방법","signIn":"뮤니버스 앱·웹 로그인","myPage":"마이페이지에서 확인"},
   vote: "투표명", chooseVote: "투표를 선택해 주세요",
   account: "뮤니버스 가입 이메일", accountPlaceholder: "name@example.com", nickname: "뮤니버스 닉네임",
@@ -41,8 +41,8 @@ const ko = {
 };
 const en: typeof ko = {
   program: "Idol Finger King", footer: "Footer navigation",
-  title: "Winner Announcement", prediction: "GOLDEN FINGER PREDICTION VOTE",
-  lookup: "Check your result", lookupHelp: "Use your Muniverse sign-up email and nickname\nto check if you were selected.",
+  title: "Winner Announcement", kingTitle: "King of Finger Kings Winners", prediction: "GOLDEN FINGER PREDICTION VOTE",
+  lookup: "Check your result", lookupHelp: "Use your Muniverse sign-up email and nickname\nto check if you were selected.", kingLookupHelp: "Use your Muniverse sign-up email and nickname to check your King of Finger Kings result.",
   accountHelp: {"title":"Find your account details","signIn":"Sign in to the Muniverse app or website","myPage":"Open My Page"},
   vote: "Vote", chooseVote: "Select a vote",
   account: "Muniverse sign-up email", accountPlaceholder: "name@example.com", nickname: "Muniverse nickname",
@@ -80,8 +80,8 @@ const en: typeof ko = {
 };
 const ja: typeof ko = {
   program: "アイドルフィンガーキング", footer: "フッターメニュー",
-  title: "当選発表", prediction: "ゴールデンフィンガー予想投票",
-  lookup: "当選結果の確認", lookupHelp: "Muniverseの登録メールアドレスとニックネームで\n当選結果をご確認ください。",
+  title: "当選発表", kingTitle: "フィンガーキング王中王 当選発表", prediction: "ゴールデンフィンガー予想投票",
+  lookup: "当選結果の確認", lookupHelp: "Muniverseの登録メールアドレスとニックネームで\n当選結果をご確認ください。", kingLookupHelp: "Muniverseの登録メールアドレスとニックネームで、フィンガーキング王中王の当選結果をご確認ください。",
   accountHelp: {"title":"登録情報の確認方法","signIn":"Muniverseアプリ・ウェブサイトにログイン","myPage":"マイページで確認"},
   vote: "投票名", chooseVote: "投票を選択してください",
   account: "Muniverse登録メールアドレス", accountPlaceholder: "name@example.com", nickname: "Muniverseニックネーム",
@@ -119,8 +119,8 @@ const ja: typeof ko = {
 };
 const zhTW: typeof ko = {
   program: "Idol Finger King", footer: "頁尾選單",
-  title: "中獎公告", prediction: "GOLDEN FINGER 預測投票",
-  lookup: "查詢中獎結果", lookupHelp: "使用您的 Muniverse 註冊信箱 與暱稱\n即可查詢本次投票的中獎結果。",
+  title: "中獎公告", kingTitle: "指尖王王中王 中獎公告", prediction: "GOLDEN FINGER 預測投票",
+  lookup: "查詢中獎結果", lookupHelp: "使用您的 Muniverse 註冊信箱 與暱稱\n即可查詢本次投票的中獎結果。", kingLookupHelp: "使用 Muniverse 註冊信箱與暱稱查詢指尖王王中王投票的中獎結果。",
   accountHelp: {"title":"如何查看帳號資料","signIn":"登入 Muniverse 應用程式或網站","myPage":"前往「我的頁面」"},
   vote: "投票名稱", chooseVote: "請選擇投票",
   account: "Muniverse 註冊信箱", accountPlaceholder: "您的 Muniverse 註冊信箱", nickname: "Muniverse 暱稱",
@@ -158,8 +158,8 @@ const zhTW: typeof ko = {
 };
 const zhCN: typeof ko = {
   program: "Idol Finger King", footer: "页脚菜单",
-  title: "中奖公告", prediction: "GOLDEN FINGER 预测投票",
-  lookup: "查询中奖结果", lookupHelp: "使用您的 Muniverse 注册邮箱 和昵称\n即可查询本次投票的中奖结果。",
+  title: "中奖公告", kingTitle: "指尖王王中王 中奖公告", prediction: "GOLDEN FINGER 预测投票",
+  lookup: "查询中奖结果", lookupHelp: "使用您的 Muniverse 注册邮箱 和昵称\n即可查询本次投票的中奖结果。", kingLookupHelp: "使用 Muniverse 注册邮箱和昵称查询指尖王王中王投票的中奖结果。",
   accountHelp: {"title":"如何查看账号信息","signIn":"登录 Muniverse 应用或网站","myPage":"前往「我的页面」"},
   vote: "投票名称", chooseVote: "请选择投票",
   account: "Muniverse 注册邮箱", accountPlaceholder: "您的 Muniverse 注册邮箱", nickname: "Muniverse 昵称",
