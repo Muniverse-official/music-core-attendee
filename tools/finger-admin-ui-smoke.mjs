@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const base = path.resolve(import.meta.dirname, '..');
 const host = 'https://muniverse-official.github.io';
 const api = 'https://kkaoerbblpuszptiibvo.supabase.co/functions/v1/finger-king';
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
 const context = await browser.newContext();
 const calls = [], errors = [];
 context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
@@ -25,7 +25,7 @@ await context.route(host + '/music-core-attendee/**', async route => {
     return route.fulfill({ body, contentType: ({ '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' })[path.extname(file)] || 'application/octet-stream' });
   } catch { return route.fulfill({ status: 404 }); }
 });
-const round = { id: '11111111-1111-4111-8111-111111111111', title: '핑거왕 개인정보 관리 검수', phase: 'open', total: 3, submitted: 2,
+const round = { id: '11111111-1111-4111-8111-111111111111', title: '핑거왕 개인정보 관리 검수', kind: 'prediction', phase: 'open', total: 3, submitted: 2,
   announce_at: Date.now() - 60000, close_at: Date.now() + 3600000, published_at: Date.now() - 60000, created_at: Date.now() - 120000, purge_at: null };
 const winners = ['삭제 테스트', '보존 테스트', '미제출 테스트'].map((nickname, index) => ({
   id: `${index + 2}2222222-2222-4222-8222-222222222222`, nickname, account: `qa${index}@example.invalid`, prize: '경품 샘플',
