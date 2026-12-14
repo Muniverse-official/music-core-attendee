@@ -231,7 +231,7 @@ export function AdminDashboard({ embedded = false, kind = "prediction" }: { embe
 
 function RoundForm({ round, kind = "prediction", save, busy }: { round?: RoundSummary; kind?: "prediction" | "king"; save: (event: FormEvent<HTMLFormElement>) => void; busy: boolean }) {
   return <form className="admin-form" onSubmit={save}>
-    <label><span>투표명</span><input name="title" required maxLength={100} defaultValue={round?.title ?? (kind === "king" ? "아이돌 핑거왕중왕 투표 | 11월의 핑거왕" : "")} placeholder="예: 골든 핑거 예측 투표 EP.3 TREASURE" /></label>
+    <label><span>투표명</span><input name="title" required maxLength={100} defaultValue={round?.title ?? (kind === "king" ? "아이돌 핑거왕중왕 투표" : "")} placeholder="예: 골든 핑거 예측 투표 EP.3 TREASURE" /></label>
     {round && <div className="settings-grid">
       <label><span>당첨 발표 시각 <small>KST</small></span><input name="announce" type="datetime-local" defaultValue={toKstInput(round?.announce_at ?? null)} /></label>
       <label><span>배송지 입력 마감 <small>KST</small></span><input name="close" type="datetime-local" defaultValue={toKstInput(round?.close_at ?? null)} /></label>

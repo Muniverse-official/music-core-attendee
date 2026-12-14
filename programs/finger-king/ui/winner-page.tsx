@@ -9,7 +9,7 @@ type Release = { groups: LookupGroup[] };
 type DeliveryPreview = { country: string; sample: WinnerMatch };
 
 export function Brand() {
-  return <a className="brand" href="/music-core-attendee/finger-king/">
+  return <a className="brand" href={location.pathname.includes("finger-king-king") ? "/music-core-attendee/finger-king-king/" : "/music-core-attendee/finger-king/"}>
     <img src="/music-core-attendee/finger-king/assets/muniverse-logo.svg" alt="Muniverse" width={163} height={26} />
   </a>;
 }
@@ -18,16 +18,16 @@ function Field({ label, children, optional }: { label: string; children: ReactNo
   return <label className="field"><span>{label}{optional && <small> ({optional})</small>}</span>{children}</label>;
 }
 
-export function WinnerPage({ admin, initialState, preview }: { admin: boolean; initialState: Release | null; preview?: DeliveryPreview }) {
+export function WinnerPage({ admin, initialState, preview, previewEmpty = false }: { admin: boolean; initialState: Release | null; preview?: DeliveryPreview; previewEmpty?: boolean }) {
   const king = location.pathname.includes("finger-king-king");
   const [language, setLanguage] = useState<Language>("ko");
   const t = winnerCopy[language];
-  const [groups, setGroups] = useState(initialState?.groups.filter((group) => (group.kind === "king") === king) ?? null);
-  const [groupId, setGroupId] = useState("");
+  const [groups, setGroups] = useState(previewEmpty ? [{ id: "00000000-0000-4000-8000-000000000001", name: "아이돌 핑거왕중왕 투표", kind: "king" as const, announceAt: Date.now() - 60_000, closeAt: Date.now() + 86_400_000 }] : initialState?.groups.filter((group) => (group.kind === "king") === king) ?? null);
+  const [groupId, setGroupId] = useState(previewEmpty ? "00000000-0000-4000-8000-000000000001" : "");
   const [account, setAccount] = useState("");
   const [nickname, setNickname] = useState("");
   const [pending, setPending] = useState(false);
-  const [result, setResult] = useState<WinnerMatch | null | undefined>(preview?.sample);
+  const [result, setResult] = useState<WinnerMatch | null | undefined>(previewEmpty ? null : preview?.sample);
   const [view, setView] = useState<"lookup" | "delivery" | "done">(preview ? "delivery" : "lookup");
   const [error, setError] = useState("");
   const resultsAnchor = useRef<HTMLDivElement>(null);
@@ -43,7 +43,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
   }, [view]);
 
   useEffect(() => {
-    if (view !== "lookup") return;
+    if (view !== "lookup" || previewEmpty) return;
     const controller = new AbortController();
     async function refreshGroups() {
       if (document.hidden) return;
@@ -64,7 +64,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
       window.clearInterval(interval);
       window.removeEventListener("focus", refreshGroups);
     };
-  }, [view, king]);
+  }, [view, king, previewEmpty]);
 
   useEffect(() => {
     if (king && groups?.length === 1 && !groupId) setGroupId(groups[0].id);
@@ -92,6 +92,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
 
   async function lookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (previewEmpty) { setResult(null); return; }
     if (!groupId || pending) return;
     clearResult();
     setPending(true);
@@ -135,7 +136,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
         <div className="hero-grid" aria-hidden="true" />
         <img className="finger-logo" src="/music-core-attendee/finger-king/assets/finger-king-logo.png" alt={t.program} width="153" height="147" />
         <div className="hero-copy">
-          <p className="hero-kicker">{king ? "KING OF FINGER KINGS · 11월" : t.prediction}</p>
+          <p className="hero-kicker">{king ? "KING OF FINGER KINGS" : t.prediction}</p>
           <h1 id="event-title">{king ? "핑거왕중왕 당첨자 발표" : t.title}</h1>
         </div>
         <img className="hero-trophy" src="/music-core-attendee/finger-king/assets/golden-finger.png" alt="" width="173" height="196" />
@@ -147,7 +148,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
           <p>{t.sentText}</p>
           <button type="button" className="primary-button" onClick={() => setView("lookup")}>{t.done}</button>
         </div> : view === "delivery" && result ? <div ref={resultsAnchor} tabIndex={-1}>
-          {preview ? <a className="text-button back-button" href="/music-core-attendee/finger-king/"><span aria-hidden="true">←</span> {t.lookup}</a> :
+          {preview ? <a className="text-button back-button" href={king ? "/music-core-attendee/finger-king-king/" : "/music-core-attendee/finger-king/"}><span aria-hidden="true">←</span> {t.lookup}</a> :
             <button type="button" className="text-button back-button" onClick={() => setView("lookup")}><span aria-hidden="true">←</span> {t.back}</button>}
           <h2 id="lookup-title">{t.delivery}</h2>
           <p className="card-intro">{t.deliveryHelp}</p>
@@ -161,6 +162,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
         </div> : <>
           <h2 id="lookup-title">{t.lookup}</h2>
           <p className="card-intro lookup-intro">{king ? "Muniverse 가입 이메일과 닉네임으로 왕중왕 투표 당첨 여부를 확인해 주세요." : t.lookupHelp}</p>
+          {previewEmpty && <p className="status-line" role="note">{previewNotice[language]}</p>}
           <div className="lookup-help">
             <p className="lookup-help-title">{t.accountHelp.title}</p>
             <p className="lookup-help-steps">
@@ -193,7 +195,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
           </form>
           <div aria-live="polite" aria-atomic="true">
             {error && <p className="form-error" role="alert">{t.errors[error as keyof typeof t.errors] ?? t.errors.service}</p>}
-            {result === null && <div className="lookup-result empty-result">{t.empty}</div>}
+            {result === null && <div className="lookup-result empty-result" role="status">{king ? kingEmpty[language] : t.empty}</div>}
             {result && <div className="lookup-result">
               <div className="result-header"><strong>{result.round}</strong><span className={"status-chip " + result.status}>{t.statuses[result.status]}</span></div>
               <p>{result.prize}</p>
@@ -222,6 +224,14 @@ const previewNotice: Record<Language, string> = {
   ja: "確認用の画面です。入力内容は送信・保存されません。",
   "zh-TW": "此為測試預覽。輸入的資料不會傳送或儲存。",
   "zh-CN": "此为测试预览。输入的信息不会发送或保存。",
+};
+
+const kingEmpty: Record<Language, string> = {
+  ko: "입력하신 Muniverse 계정으로 확인되는 당첨 내역이 없습니다. 가입 이메일과 닉네임을 다시 확인해 주세요.",
+  en: "No winning record was found for this Muniverse account. Please check your account email and nickname.",
+  ja: "入力されたMuniverseアカウントの当選履歴が見つかりません。登録メールアドレスとニックネームをご確認ください。",
+  "zh-TW": "查無此 Muniverse 帳號的中獎紀錄。請確認註冊信箱與暱稱。",
+  "zh-CN": "未找到此 Muniverse 账号的中奖记录。请确认注册邮箱和昵称。",
 };
 
 function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
