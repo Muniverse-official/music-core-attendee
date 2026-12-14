@@ -11,7 +11,7 @@ await db.exec(`create role anon; create role authenticated;
   create table public.attendee_console_accounts (username text primary key, active boolean, updated_at timestamptz);
   create table public.attendee_console_sessions (token_hash text primary key, username text, expires_at timestamptz, created_at timestamptz);`);
 await db.exec(await readFile(new URL('supabase/migrations/20261116000401_finger_king_operations.sql', root), 'utf8'));
-await db.exec(await readFile(new URL('supabase/migrations/20261213235900_finger_king_of_kings.sql', root), 'utf8'));
+await db.exec(await readFile(new URL('supabase/migrations/20261214000303_finger_king_of_kings_kind.sql', root), 'utf8'));
 const adminToken = 'a'.repeat(64);
 const digest = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adminToken))).toString('hex');
 await db.query("insert into public.attendee_console_accounts values ('local-qa',true,now()-interval '1 hour')");
