@@ -54,6 +54,7 @@ async function plaintext(row) {
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: encoder.encode('delivery:' + row.id) }, aes, ciphertext)));
 }
 try {
+  assert.equal((await call('status')).kingUnavailable, 'pending');
   await call('admin-export', {}, 403, false);
   await call('admin-winners', {}, 403, false);
   const kst = offset => new Date(Date.now() + 32400000 + offset).toISOString().slice(0, 16);
@@ -139,6 +140,13 @@ try {
   await call('admin-publish', { id: kingRound });
   const kingListing = (await call('status')).groups.find(group => group.id === kingRound);
   assert.equal(kingListing.kind, 'king');
+  await call('admin-pause', { id: kingRound, paused: true });
+  const paused = await call('status');
+  assert.equal(paused.kingUnavailable, 'paused');
+  assert(!paused.groups.some(group => group.id === kingRound));
+  assert(paused.groups.some(group => group.id === id));
+  await call('admin-pause', { id: kingRound, paused: false });
+  assert((await call('status')).groups.some(group => group.id === kingRound));
   assert.equal((await call('admin-rounds')).rounds.find(round => round.id === id).kind, 'prediction');
   const kingMatch = (await call('lookup', { groupId: kingRound, account: 'king@example.invalid', nickname: '왕중왕' })).result;
   assert.equal(kingMatch.prize, '초대권 굿즈');
@@ -163,6 +171,9 @@ try {
   await call('admin-promote', { ...promotion, confirm: false }, 400);
   await call('admin-promote', { ...promotion, roundId: id }, 409);
   await db.query('update finger_king.rounds set close_at=$1 where id=$2', [Date.now() - 1000, kingRound]);
+  const closed = await call('status');
+  assert.equal(closed.kingUnavailable, 'closed');
+  assert(!closed.groups.some(group => group.id === kingRound));
   await call('admin-promote', { ...promotion, id: kingWinners.find(row => row.nickname === '예비 미제출').id }, 409);
   await call('admin-promote', promotion);
   await call('admin-promote', promotion, 409);

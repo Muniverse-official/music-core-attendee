@@ -23,6 +23,8 @@ export type Round = {
 };
 export type RoundSummary = Round & { total: number; submitted: number; reserve_total: number; phase: RoundPhase };
 export type LookupGroup = { id: string; name: string; kind: "prediction" | "king"; announceAt: number; closeAt: number };
+export type KingUnavailable = "pending" | "paused" | "closed";
+export type ReleaseState = { groups: LookupGroup[]; kingUnavailable?: KingUnavailable };
 export type WinnerMatch = {
   round: string;
   prize: string;

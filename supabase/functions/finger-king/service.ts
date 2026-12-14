@@ -1,4 +1,4 @@
-import { claimStatus, countryCodes, formatKst, fromKstInput, receiptRef, roundPhase, shippingFields, type AdminWinner, type Delivery, type LookupGroup, type Round, type SelectionType, type Territory, type WinnerMatch } from "./finger.ts";
+import { claimStatus, countryCodes, formatKst, fromKstInput, receiptRef, roundPhase, shippingFields, type AdminWinner, type Delivery, type KingUnavailable, type LookupGroup, type ReleaseState, type Round, type SelectionType, type Territory, type WinnerMatch } from "./finger.ts";
 
 type Input = Record<string, unknown>;
 type Winner = {
@@ -166,7 +166,7 @@ const winnerJoin = `
   FROM finger_king.winners w JOIN finger_king.rounds r ON w.round_id = r.id
 `;
 
-async function releaseState() {
+async function releaseState(): Promise<ReleaseState> {
   const now = Date.now();
   await purgeExpired(now);
   const groups = await db().prepare(`
@@ -174,7 +174,18 @@ async function releaseState() {
     FROM finger_king.rounds r WHERE ${visibleRound}
     ORDER BY announce_at, lower(title), id
   `).bind(now).all<LookupGroup>();
-  return { groups: groups.results };
+  if (groups.results.some((group) => group.kind === "king")) return { groups: groups.results };
+
+  const kingUnavailable = await db().prepare(`
+    SELECT CASE
+      WHEN completed_at IS NOT NULL OR LEAST(close_at, purge_at) <= ? THEN 'closed'
+      WHEN paused_at IS NOT NULL THEN 'paused'
+      ELSE 'pending'
+    END AS availability
+    FROM finger_king.rounds WHERE kind = 'king' AND published_at IS NOT NULL
+    ORDER BY published_at DESC, created_at DESC, id DESC LIMIT 1
+  `).bind(now).first<KingUnavailable>("availability");
+  return { groups: groups.results, kingUnavailable: kingUnavailable ?? "pending" };
 }
 
 async function lookup(request: Request, input: Input) {

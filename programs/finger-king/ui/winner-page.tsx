@@ -2,10 +2,9 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ClientError, fetchStatus, post } from "./finger-client";
-import { countryCodes, formatKst, PRIVACY_URL, SUPPORT_EMAIL, internationalMailNotice, taiwanShippingNotice, shippingFields, type Language, type LookupGroup, type SelectionType, type WinnerMatch } from "../../../supabase/functions/finger-king/finger";
+import { countryCodes, formatKst, PRIVACY_URL, SUPPORT_EMAIL, internationalMailNotice, taiwanShippingNotice, shippingFields, type KingUnavailable, type Language, type ReleaseState, type SelectionType, type WinnerMatch } from "../../../supabase/functions/finger-king/finger";
 import { reserveCopy, shippingCopy, winnerCopy } from "./winner-copy";
 
-type Release = { groups: LookupGroup[] };
 type DeliveryPreview = { country: string; sample: WinnerMatch };
 
 export function Brand() {
@@ -18,11 +17,12 @@ function Field({ label, children, optional }: { label: string; children: ReactNo
   return <label className="field"><span>{label}{optional && <small> ({optional})</small>}</span>{children}</label>;
 }
 
-export function WinnerPage({ admin, initialState, preview, previewEmpty = false }: { admin: boolean; initialState: Release | null; preview?: DeliveryPreview; previewEmpty?: boolean }) {
+export function WinnerPage({ admin, initialState, preview, previewEmpty = false }: { admin: boolean; initialState: ReleaseState | null; preview?: DeliveryPreview; previewEmpty?: boolean }) {
   const king = location.pathname.includes("finger-king-king");
   const [language, setLanguage] = useState<Language>("ko");
   const t = winnerCopy[language];
   const [groups, setGroups] = useState(previewEmpty ? [{ id: "00000000-0000-4000-8000-000000000001", name: "아이돌 핑거왕중왕 투표", kind: "king" as const, announceAt: Date.now() - 60_000, closeAt: Date.now() + 86_400_000 }] : initialState?.groups.filter((group) => (group.kind === "king") === king) ?? null);
+  const [kingUnavailable, setKingUnavailable] = useState<KingUnavailable>(initialState?.kingUnavailable ?? "pending");
   const [groupId, setGroupId] = useState(previewEmpty ? "00000000-0000-4000-8000-000000000001" : "");
   const [account, setAccount] = useState("");
   const [nickname, setNickname] = useState("");
@@ -33,6 +33,7 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
   const resultsAnchor = useRef<HTMLDivElement>(null);
   const selectedGroup = groups?.find((group) => group.id === groupId);
   const reserve = result?.selectionType === "reserve" ? reserveCopy[language] : null;
+  const unavailableMessage = king && kingUnavailable !== "pending" ? t.unavailable[kingUnavailable] : t.pending;
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -51,8 +52,11 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
       try {
         const response = await fetchStatus(controller.signal);
         if (!response.ok) return;
-        const state: Release = await response.json();
-        if (!controller.signal.aborted) setGroups(state.groups.filter((group) => (group.kind === "king") === king));
+        const state: ReleaseState = await response.json();
+        if (!controller.signal.aborted) {
+          setGroups(state.groups.filter((group) => (group.kind === "king") === king));
+          setKingUnavailable(state.kingUnavailable ?? "pending");
+        }
       } catch {
         // Keep the current selection through transient request failures.
       }
@@ -82,9 +86,10 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
     if (nextClose === undefined || !Number.isFinite(nextClose)) return;
     const timer = window.setTimeout(() => {
       setGroups((current) => current?.filter((group) => group.closeAt > Date.now()) ?? null);
+      if (king && nextClose <= Date.now()) setKingUnavailable("closed");
     }, Math.max(0, Math.min(nextClose - Date.now(), 2_147_483_647)));
     return () => window.clearTimeout(timer);
-  }, [groups]);
+  }, [groups, king]);
 
   function clearResult() {
     setResult(undefined);
@@ -106,11 +111,14 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
       setError(code);
       if (code === "group_unavailable") {
         const state = await fetchStatus()
-          .then((response) => response.ok ? response.json() as Promise<Release> : null)
+          .then((response) => response.ok ? response.json() as Promise<ReleaseState> : null)
           .catch(() => null);
         if (state) {
-          setGroups(state.groups.filter((group) => (group.kind === "king") === king));
-          if (!state.groups.some((group) => group.id === groupId)) setGroupId("");
+          const nextGroups = state.groups.filter((group) => (group.kind === "king") === king);
+          setGroups(nextGroups);
+          setKingUnavailable(state.kingUnavailable ?? "pending");
+          if (!nextGroups.some((group) => group.id === groupId)) setGroupId("");
+          if (king && !nextGroups.length) setError("");
         }
       }
     } finally {
@@ -188,7 +196,7 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
                 {groups?.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
               </select>
             </Field>}
-            {!error && groups?.length === 0 && <p className="status-line">{t.pending}</p>}
+            {!error && groups?.length === 0 && <p className="status-line" role="status">{unavailableMessage}</p>}
             {!error && groups === null && <p className="status-line" role="status">{t.errors.service}</p>}
             {!error && selectedGroup && selectedGroup.announceAt > Date.now() && <p className="status-line">
               {t.scheduled} {formatKst(selectedGroup.announceAt, language)}
