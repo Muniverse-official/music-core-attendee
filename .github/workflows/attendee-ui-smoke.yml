@@ -34,6 +34,10 @@ jobs:
         run: npm install --no-save --package-lock=false playwright@1.55.0
       - name: Install Chromium
         run: npx playwright install chromium
+      - name: Build Finger King for integrated console checks
+        run: |
+          npm ci --prefix programs/finger-king
+          npm run build --prefix programs/finger-king
       - name: Check admin login and latest-round UI
         run: node tools/admin-ui-smoke.mjs
       - name: Check scoped admin loading and paging
@@ -42,10 +46,6 @@ jobs:
         run: node tools/qa-enhypen-admin-ui.mjs
       - name: Check ENHYPEN venue confirmation and image download
         run: node tools/qa-enhypen-venue-ui.mjs
-      - name: Build Finger King for the integrated console test
-        run: |
-          npm ci --prefix programs/finger-king
-          npm run build --prefix programs/finger-king
       - name: Check reserve result and separate administrator lists
         run: node tools/reserve-ui-smoke.mjs
       - name: Check simplified Finger King administration and privacy deletion
