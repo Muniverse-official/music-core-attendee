@@ -288,10 +288,30 @@ img { display: block; max-width: 100%; }
 .king-app .hero { min-height: 205px; border: 2px solid #a45afa; background: radial-gradient(circle at 75% 55%, #9b45f0 0%, #7021d9 55%, #5416b7 100%); box-shadow: 0 5px 0 #21063f; }
 .king-app .hero-grid { background-image: radial-gradient(circle, #efb4ff52 0 1.5px, transparent 2px); background-size: 14px 14px; }
 .king-app .hero-kicker { font-family: monospace; font-size: 14px; letter-spacing: .03em; text-shadow: 2px 2px #42135b; }
-.king-app .hero h1 { color: white; text-shadow: 3px 3px #3b0754, 5px 5px #ff7053; }
+.king-app .hero h1 { color: white; text-shadow: 3px 3px #3b0754, 5px 5px #ff7053; line-height: 1.18; }
 .king-app .hero-trophy { filter: drop-shadow(3px 4px 0 #5c2080); }
 .king-app .event-card { background: #2b105e; border: 2px solid #8f48d4; box-shadow: 0 5px 0 #120329; }
 .king-app .field input, .king-app .field select { background: #1b093c; border-color: #9559d4; }
 .king-app .primary-button { background: #ff7155; border: 2px solid #19082d; color: #fff; box-shadow: 0 4px 0 #19082d; }
 .king-app .primary-button:hover:not(:disabled) { background: #ff8869; }
 .king-app .privacy-notice, .king-app .lookup-result { background: #200b47; border-color: #7b43b0; }
+
+.king-app:lang(ko) { word-break: keep-all; }
+.king-app:lang(ja), .king-app:lang(zh) { line-break: strict; }
+.king-app:lang(zh) :is(.empty-result, .privacy-notice .copy-phrase) { word-break: keep-all; }
+.king-app:lang(ja) { word-break: auto-phrase; }
+.king-app:lang(ja) .hero h1 { font-size: clamp(1rem, 5.1vw, 1.8rem); }
+.king-app .copy-phrase { display: inline-block; max-inline-size: 100%; }
+.king-app .card-intro, .king-app .empty-result > span { text-wrap: balance; }
+.king-app .empty-result > span { display: block; }
+.king-app .empty-result > span + span { margin-block-start: 4px; }
+.king-app .preview-note { margin-block: 10px 14px; }
+.king-app .back-button { display: inline-block; margin-block-end: 12px; }
+.king-app .lookup-help-steps span { word-break: inherit; text-wrap: balance; }
+.king-app :is(.field-hint, .privacy-notice dd, .privacy-notice p, .checkbox-row span) { text-wrap: pretty; overflow-wrap: anywhere; }
+.king-app .privacy-notice .copy-phrase { text-wrap: balance; }
+
+@media (max-width: 540px) {
+  .king-app .privacy-notice dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .king-app .privacy-notice dd + dt { margin-block-start: 6px; }
+}

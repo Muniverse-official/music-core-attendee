@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ClientError, fetchStatus, post } from "./finger-client";
 import { countryCodes, formatKst, PRIVACY_URL, SUPPORT_EMAIL, internationalMailNotice, taiwanShippingNotice, shippingFields, type Language, type LookupGroup, type WinnerMatch } from "../../../supabase/functions/finger-king/finger";
 import { shippingCopy, winnerCopy } from "./winner-copy";
@@ -35,7 +35,7 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = king ? `${t.program} | ${t.kingTitle}` : `${t.program} | ${t.title}`;
+    document.title = king ? `${t.kingTitle.event} | ${t.kingTitle.announcement}` : `${t.program} | ${t.title}`;
   }, [language, t.program, t.title, t.kingTitle, king]);
 
   useEffect(() => {
@@ -137,7 +137,10 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
         <img className="finger-logo" src="/music-core-attendee/finger-king/assets/finger-king-logo.png" alt={t.program} width="153" height="147" />
         <div className="hero-copy">
           <p className="hero-kicker">{king ? "KING OF FINGER KINGS" : t.prediction}</p>
-          <h1 id="event-title">{king ? t.kingTitle : t.title}</h1>
+          <h1 id="event-title">{king ? <>
+            <span className="copy-phrase">{t.kingTitle.event}</span>{" "}
+            <span className="copy-phrase">{t.kingTitle.announcement}</span>
+          </> : t.title}</h1>
         </div>
         <img className="hero-trophy" src="/music-core-attendee/finger-king/assets/golden-finger.png" alt="" width="173" height="196" />
       </section>
@@ -154,15 +157,18 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
           <p className="card-intro">{t.deliveryHelp}</p>
           {!(king && preview) && <div className="selected-prize"><span>{result.round}</span><strong>{result.prize}</strong>
             <small>{t.deadline} {formatKst(result.closeAt, language)}</small></div>}
-          {preview && <p className="status-line" role="note">{previewNotice[language]}</p>}
+          {preview && <PreviewNote language={language} />}
           <DeliveryForm winner={result} language={language} previewCountry={preview?.country} onSuccess={() => {
             setResult({ ...result, status: "submitted", token: undefined });
             setView("done");
           }} />
         </div> : <>
           <h2 id="lookup-title">{t.lookup}</h2>
-          <p className="card-intro lookup-intro">{king ? t.kingLookupHelp : t.lookupHelp}</p>
-          {previewEmpty && <p className="status-line" role="note">{previewNotice[language]}</p>}
+          <p className="card-intro lookup-intro">{king ? <>
+            <span className="copy-phrase">{t.kingLookupHelp.account}</span>{" "}
+            <span className="copy-phrase">{t.kingLookupHelp.result}</span>
+          </> : t.lookupHelp}</p>
+          {previewEmpty && <PreviewNote language={language} />}
           <div className="lookup-help">
             <p className="lookup-help-title">{t.accountHelp.title}</p>
             <p className="lookup-help-steps">
@@ -195,7 +201,10 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
           </form>
           <div aria-live="polite" aria-atomic="true">
             {error && <p className="form-error" role="alert">{t.errors[error as keyof typeof t.errors] ?? t.errors.service}</p>}
-            {result === null && <div className="lookup-result empty-result" role="status">{king ? kingEmpty[language] : t.empty}</div>}
+            {result === null && <div className="lookup-result empty-result" role="status">{king ? <>
+              <span>{kingEmpty[language][0]}</span>{" "}
+              <span>{kingEmpty[language][1]}</span>
+            </> : t.empty}</div>}
             {result && <div className="lookup-result">
               <div className="result-header"><strong>{result.round}</strong><span className={"status-chip " + result.status}>{t.statuses[result.status]}</span></div>
               <p>{result.prize}</p>
@@ -218,20 +227,28 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
   </div>;
 }
 
-const previewNotice: Record<Language, string> = {
-  ko: "검수용 화면입니다. 입력한 정보는 전송되거나 저장되지 않습니다.",
-  en: "Test preview. Nothing you enter is sent or saved.",
-  ja: "確認用の画面です。入力内容は送信・保存されません。",
-  "zh-TW": "此為測試預覽。輸入的資料不會傳送或儲存。",
-  "zh-CN": "此为测试预览。输入的信息不会发送或保存。",
+const previewNotice: Record<Language, [intro: string, details: string]> = {
+  ko: ["검수용 화면입니다.", "입력한 정보는 전송되거나 저장되지 않습니다."],
+  en: ["Test preview.", "Nothing you enter is sent or saved."],
+  ja: ["確認用の画面です。", "入力内容は送信・保存されません。"],
+  "zh-TW": ["此為測試預覽。", "輸入的資料不會傳送或儲存。"],
+  "zh-CN": ["此为测试预览。", "输入的信息不会发送或保存。"],
 };
 
-const kingEmpty: Record<Language, string> = {
-  ko: "입력하신 Muniverse 계정으로 확인되는 당첨 내역이 없습니다. 가입 이메일과 닉네임을 다시 확인해 주세요.",
-  en: "No winning record was found for this Muniverse account. Please check your account email and nickname.",
-  ja: "入力されたMuniverseアカウントの当選履歴が見つかりません。登録メールアドレスとニックネームをご確認ください。",
-  "zh-TW": "查無此 Muniverse 帳號的中獎紀錄。請確認註冊信箱與暱稱。",
-  "zh-CN": "未找到此 Muniverse 账号的中奖记录。请确认注册邮箱和昵称。",
+function PreviewNote({ language }: { language: Language }) {
+  const [intro, details] = previewNotice[language];
+  return <p className="status-line preview-note" role="note">
+    <span className="copy-phrase">{intro}</span>{" "}
+    <span className="copy-phrase">{details}</span>
+  </p>;
+}
+
+const kingEmpty: Record<Language, [result: string, hint: string]> = {
+  ko: ["입력하신 Muniverse 계정으로 확인되는 당첨 내역이 없습니다.", "가입 이메일과 닉네임을 다시 확인해 주세요."],
+  en: ["No winning record was found for this Muniverse account.", "Check your sign‑up email and nickname."],
+  ja: ["このMuniverseアカウントの当選情報はありません。", "登録メールアドレスとニックネームをご確認ください。"],
+  "zh-TW": ["查無此 Muniverse 帳號的中獎紀錄。", "請確認註冊信箱與暱稱。"],
+  "zh-CN": ["未找到此 Muniverse 账号的中奖记录。", "请确认注册邮箱和昵称。"],
 };
 
 function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
@@ -248,6 +265,9 @@ function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
   const copy = shippingCopy[language];
   const fields = shippingFields(country, winner.krImport);
   const postalPattern = fields.domestic ? "[0-9]{5}" : country === "JP" ? "[0-9]{3}-?[0-9]{4}" : undefined;
+  const collectedItems = [...t.collectedItems];
+  if (fields.koreanClearance) collectedItems.push(copy.clearance);
+  if (fields.taiwanEzWay) collectedItems.push(copy.ezWayItem);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -306,8 +326,15 @@ function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
     </div>}
     <section className="privacy-notice" aria-labelledby="privacy-title">
       <h3 id="privacy-title">{t.privacy}</h3>
-      <dl><dt>{t.purpose}</dt><dd>{t.purposeText}{fields.koreanClearance || fields.taiwanEzWay ? " · " + copy.purpose : ""}</dd><dt>{t.items}</dt><dd>{t.itemsText}{fields.koreanClearance ? ", " + copy.clearance : ""}{fields.taiwanEzWay ? ", " + copy.ezWayItem : ""}</dd>
-        <dt>{t.retention}</dt><dd>{winner.purgeAt ? formatKst(winner.purgeAt, language) : copy.retention}</dd></dl>
+      <dl>
+        <dt>{t.purpose}</dt><dd>{t.purposeText}{fields.koreanClearance || fields.taiwanEzWay ? " · " + copy.purpose : ""}</dd>
+        <dt>{t.items}</dt>
+        <dd>{collectedItems.map((item, index) => <Fragment key={item}>
+          <span className="copy-phrase">{item}{index < collectedItems.length - 1 ? t.itemSeparator : ""}</span>
+          {index < collectedItems.length - 1 && t.itemSeparator === "," ? " " : ""}
+        </Fragment>)}</dd>
+        <dt>{t.retention}</dt><dd>{winner.purgeAt ? formatKst(winner.purgeAt, language) : copy.retention}</dd>
+      </dl>
       <p>{t.decline}</p>
     </section>
     <label className="checkbox-row"><input type="checkbox" key={country} name="consent" required /><span>{t.agree}</span></label>
