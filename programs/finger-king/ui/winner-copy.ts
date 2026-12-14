@@ -80,8 +80,8 @@ const en: typeof ko = {
 };
 const ja: typeof ko = {
   program: "アイドルフィンガーキング", footer: "フッターメニュー",
-  title: "当選発表", kingTitle: "フィンガーキング王中王 当選発表", prediction: "ゴールデンフィンガー予想投票",
-  lookup: "当選結果の確認", lookupHelp: "Muniverseの登録メールアドレスとニックネームで\n当選結果をご確認ください。", kingLookupHelp: "Muniverseの登録メールアドレスとニックネームで、フィンガーキング王中王の当選結果をご確認ください。",
+  title: "当選発表", kingTitle: "フィンガーキング・オブ・キングス 当選発表", prediction: "ゴールデンフィンガー予想投票",
+  lookup: "当選結果の確認", lookupHelp: "Muniverseの登録メールアドレスとニックネームで\n当選結果をご確認ください。", kingLookupHelp: "Muniverseの登録メールアドレスとニックネームで、フィンガーキング・オブ・キングスの当選結果をご確認ください。",
   accountHelp: {"title":"登録情報の確認方法","signIn":"Muniverseアプリ・ウェブサイトにログイン","myPage":"マイページで確認"},
   vote: "投票名", chooseVote: "投票を選択してください",
   account: "Muniverse登録メールアドレス", accountPlaceholder: "name@example.com", nickname: "Muniverseニックネーム",
