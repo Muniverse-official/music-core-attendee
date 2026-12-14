@@ -8,6 +8,7 @@ export type ClaimStatus = "open" | "closed" | "submitted" | "shipped";
 export type Round = {
   id: string;
   title: string;
+  kind: "prediction" | "king";
   announce_at: number | null;
   close_at: number | null;
   purge_at: number | null;
@@ -20,7 +21,7 @@ export type Round = {
   created_at: number;
 };
 export type RoundSummary = Round & { total: number; submitted: number; phase: RoundPhase };
-export type LookupGroup = { id: string; name: string; announceAt: number; closeAt: number };
+export type LookupGroup = { id: string; name: string; kind: "prediction" | "king"; announceAt: number; closeAt: number };
 export type WinnerMatch = {
   round: string;
   prize: string;

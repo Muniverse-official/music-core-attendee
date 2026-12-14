@@ -2,7 +2,7 @@ import { cp, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { build } from "esbuild";
 
-const destination = resolve(process.argv[2] ?? "../../site/finger-king");
+for (const destination of [resolve(process.argv[2] ?? "../../site/finger-king"), resolve("../../site/finger-king-king")]) {
 await mkdir(destination, { recursive: true });
 await build({
   entryPoints: { public: "ui/entry/public.tsx", admin: "ui/entry/admin.tsx" },
@@ -23,3 +23,4 @@ await Promise.all([
   cp("templates", destination, { recursive: true }),
   cp("ui/public/assets", resolve(destination, "assets"), { recursive: true }),
 ]);
+}

@@ -14,6 +14,13 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
   fingerTab.setAttribute('aria-pressed', 'false');
   fingerTab.setAttribute('aria-controls', 'fingerKingPanel');
   tabs.append(fingerTab);
+  const kingTab = document.createElement('button');
+  kingTab.type = 'button';
+  kingTab.textContent = '5. 핑거왕중왕';
+  kingTab.id = 'fingerKingOfKingsTab';
+  kingTab.setAttribute('aria-pressed', 'false');
+  kingTab.setAttribute('aria-controls', 'fingerKingOfKingsPanel');
+  tabs.append(kingTab);
   const existing = document.createElement('div');
   const settings = dashboard.querySelector('.extra');
   dashboard.insertBefore(existing, tabs.nextElementSibling);
@@ -50,6 +57,13 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
     <p id="fingerKingMessage" role="status" class="message error"></p>
     <div id="fingerKingWorkspace"></div>`;
   const fingerWorkspace = fingerPanel.querySelector('#fingerKingWorkspace');
+  const kingPanel = document.createElement('section');
+  kingPanel.className = 'finger-admin-pane';
+  kingPanel.id = 'fingerKingOfKingsPanel';
+  kingPanel.hidden = true;
+  kingPanel.innerHTML = `<div class="finger-admin-heading"><h2>핑거왕중왕</h2><div class="actions"><a href="../finger-king-king/" target="_blank" rel="noopener noreferrer">당첨자 조회 페이지 ↗</a></div></div><p id="fingerKingOfKingsMessage" role="status" class="message error"></p><div id="fingerKingOfKingsWorkspace"></div>`;
+  dashboard.insertBefore(kingPanel, settings);
+  const kingWorkspace = kingPanel.querySelector('#fingerKingOfKingsWorkspace');
   let fingerModule, fingerImport, fingerOperation = 0;
   dashboard.insertBefore(fingerPanel, settings);
   const message = document.getElementById('enhypenTestMessage');
@@ -251,8 +265,10 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
     setLoading(false);
     panel.hidden = true;
     fingerPanel.hidden = true;
+    kingPanel.hidden = true;
     fingerPanel.querySelector('#fingerKingMessage').textContent = '';
     fingerTab.setAttribute('aria-pressed', 'false');
+    kingTab.setAttribute('aria-pressed', 'false');
     existing.hidden = false;
     tab.setAttribute('aria-pressed', 'false');
   }
@@ -283,6 +299,23 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
       if (requestId === fingerOperation && !fingerPanel.hidden && token === getToken()) fingerModule.mountFingerAdmin(fingerWorkspace, token);
     } catch {
       if (requestId === fingerOperation) fingerPanel.querySelector('#fingerKingMessage').textContent = '핑거왕 관리 화면을 불러오지 못했습니다. 다른 탭을 선택한 뒤 다시 열어 주세요.';
+    }
+  };
+  kingTab.onclick = async () => {
+    if (!kingPanel.hidden || !getToken() || !await beforeSwitch()) return;
+    if (!confirmLeave()) return;
+    const token = getToken();
+    leave();
+    const requestId = ++fingerOperation;
+    existing.hidden = true;
+    kingPanel.hidden = false;
+    kingTab.setAttribute('aria-pressed', 'true');
+    tabs.querySelectorAll('[data-program]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    try {
+      fingerModule = await (fingerImport ??= import('../finger-king/admin-embed.js').catch(error => { fingerImport = undefined; throw error; }));
+      if (requestId === fingerOperation && !kingPanel.hidden && token === getToken()) fingerModule.mountFingerAdmin(kingWorkspace, token, 'king');
+    } catch {
+      if (requestId === fingerOperation) kingPanel.querySelector('#fingerKingOfKingsMessage').textContent = '핑거왕중왕 관리 화면을 불러오지 못했습니다. 다른 탭을 선택한 뒤 다시 열어 주세요.';
     }
   };
   pause.onclick = () => {
@@ -350,7 +383,7 @@ function createEnhypenAdmin({getToken, onExpired, beforeSwitch}) {
   return {
     leave,
     confirmLeave,
-    get active() { return active || !fingerPanel.hidden; },
+    get active() { return active || !fingerPanel.hidden || !kingPanel.hidden; },
     hide() { tab.hidden = true; leave(); },
     async enable() {
       if (!getToken()) return;

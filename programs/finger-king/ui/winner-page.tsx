@@ -19,9 +19,10 @@ function Field({ label, children, optional }: { label: string; children: ReactNo
 }
 
 export function WinnerPage({ admin, initialState, preview }: { admin: boolean; initialState: Release | null; preview?: DeliveryPreview }) {
+  const king = location.pathname.includes("finger-king-king");
   const [language, setLanguage] = useState<Language>("ko");
   const t = winnerCopy[language];
-  const [groups, setGroups] = useState(initialState?.groups ?? null);
+  const [groups, setGroups] = useState(initialState?.groups.filter((group) => (group.kind === "king") === king) ?? null);
   const [groupId, setGroupId] = useState("");
   const [account, setAccount] = useState("");
   const [nickname, setNickname] = useState("");
@@ -34,8 +35,8 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = `${t.program} | ${t.title}`;
-  }, [language, t.program, t.title]);
+    document.title = king ? "아이돌 핑거왕중왕 | 당첨자 발표" : `${t.program} | ${t.title}`;
+  }, [language, t.program, t.title, king]);
 
   useEffect(() => {
     if (view !== "lookup") resultsAnchor.current?.focus();
@@ -50,7 +51,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
         const response = await fetchStatus(controller.signal);
         if (!response.ok) return;
         const state: Release = await response.json();
-        if (!controller.signal.aborted) setGroups(state.groups);
+        if (!controller.signal.aborted) setGroups(state.groups.filter((group) => (group.kind === "king") === king));
       } catch {
         // Keep the current selection through transient request failures.
       }
@@ -63,7 +64,11 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
       window.clearInterval(interval);
       window.removeEventListener("focus", refreshGroups);
     };
-  }, [view]);
+  }, [view, king]);
+
+  useEffect(() => {
+    if (king && groups?.length === 1 && !groupId) setGroupId(groups[0].id);
+  }, [king, groups, groupId]);
 
   useEffect(() => {
     if (!groupId || !groups || groups.some((group) => group.id === groupId)) return;
@@ -93,6 +98,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
     try {
       const data = await post<{ result: WinnerMatch | null }>("lookup", { groupId, account, nickname });
       setResult(data.result);
+      if (king && data.result?.status === "open") setView("delivery");
     } catch (err) {
       const code = err instanceof ClientError ? err.code : "service";
       setError(code);
@@ -101,7 +107,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
           .then((response) => response.ok ? response.json() as Promise<Release> : null)
           .catch(() => null);
         if (state) {
-          setGroups(state.groups);
+          setGroups(state.groups.filter((group) => (group.kind === "king") === king));
           if (!state.groups.some((group) => group.id === groupId)) setGroupId("");
         }
       }
@@ -110,7 +116,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
     }
   }
 
-  return <div className="event-app">
+  return <div className={"event-app" + (king ? " king-app" : "")}>
     <header className="event-header">
       <div className="event-wrap header-inner">
         <Brand />
@@ -129,8 +135,8 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
         <div className="hero-grid" aria-hidden="true" />
         <img className="finger-logo" src="/music-core-attendee/finger-king/assets/finger-king-logo.png" alt={t.program} width="153" height="147" />
         <div className="hero-copy">
-          <p className="hero-kicker">{t.prediction}</p>
-          <h1 id="event-title">{t.title}</h1>
+          <p className="hero-kicker">{king ? "KING OF FINGER KINGS · 11월" : t.prediction}</p>
+          <h1 id="event-title">{king ? "핑거왕중왕 당첨자 발표" : t.title}</h1>
         </div>
         <img className="hero-trophy" src="/music-core-attendee/finger-king/assets/golden-finger.png" alt="" width="173" height="196" />
       </section>
@@ -154,7 +160,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
           }} />
         </div> : <>
           <h2 id="lookup-title">{t.lookup}</h2>
-          <p className="card-intro lookup-intro">{t.lookupHelp}</p>
+          <p className="card-intro lookup-intro">{king ? "Muniverse 가입 이메일과 닉네임으로 왕중왕 투표 당첨 여부를 확인해 주세요." : t.lookupHelp}</p>
           <div className="lookup-help">
             <p className="lookup-help-title">{t.accountHelp.title}</p>
             <p className="lookup-help-steps">
@@ -163,7 +169,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
             </p>
           </div>
           <form className="lookup-form" onSubmit={lookup}>
-            <Field label={t.vote}>
+            {(!king || (groups?.length ?? 0) > 1) && <Field label={t.vote}>
               <select name="groupId" value={groupId} required disabled={pending || !groups?.length} onChange={(event) => {
                 setGroupId(event.target.value);
                 clearResult();
@@ -171,7 +177,7 @@ export function WinnerPage({ admin, initialState, preview }: { admin: boolean; i
                 <option value="">{t.chooseVote}</option>
                 {groups?.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
               </select>
-            </Field>
+            </Field>}
             {!error && groups?.length === 0 && <p className="status-line">{t.pending}</p>}
             {!error && groups === null && <p className="status-line" role="status">{t.errors.service}</p>}
             {!error && selectedGroup && selectedGroup.announceAt > Date.now() && <p className="status-line">

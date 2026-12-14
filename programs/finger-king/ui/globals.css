@@ -282,3 +282,16 @@ img { display: block; max-width: 100%; }
 .lookup-help-follow { display: inline-flex; align-items: baseline; gap: .52rem; }
 .lookup-help-steps span { word-break: keep-all; overflow-wrap: anywhere; }
 .lookup-help-arrow { color: #d9aa86; }
+
+.king-app { --canvas: #170738; --panel: #2a0c62; --line: #7937d4; --muted: #e0d2f7; --gold: #ffe23e; background: radial-gradient(circle at 50% 0%, #7524e2 0%, #351070 42%, #170738 100%); }
+.king-app .event-header { background: #1b0938e8; border-color: #7131b9; }
+.king-app .hero { min-height: 205px; border: 2px solid #a45afa; background: radial-gradient(circle at 75% 55%, #9b45f0 0%, #7021d9 55%, #5416b7 100%); box-shadow: 0 5px 0 #21063f; }
+.king-app .hero-grid { background-image: radial-gradient(circle, #efb4ff52 0 1.5px, transparent 2px); background-size: 14px 14px; }
+.king-app .hero-kicker { font-family: monospace; font-size: 14px; letter-spacing: .03em; text-shadow: 2px 2px #42135b; }
+.king-app .hero h1 { color: white; text-shadow: 3px 3px #3b0754, 5px 5px #ff7053; }
+.king-app .hero-trophy { filter: drop-shadow(3px 4px 0 #5c2080); }
+.king-app .event-card { background: #2b105e; border: 2px solid #8f48d4; box-shadow: 0 5px 0 #120329; }
+.king-app .field input, .king-app .field select { background: #1b093c; border-color: #9559d4; }
+.king-app .primary-button { background: #ff7155; border: 2px solid #19082d; color: #fff; box-shadow: 0 4px 0 #19082d; }
+.king-app .primary-button:hover:not(:disabled) { background: #ff8869; }
+.king-app .privacy-notice, .king-app .lookup-result { background: #200b47; border-color: #7b43b0; }

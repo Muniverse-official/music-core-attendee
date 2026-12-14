@@ -12,6 +12,7 @@ type Winner = {
 };
 type JoinedWinner = Winner & {
   title: string;
+  kind: "prediction" | "king";
   announce_at: number;
   close_at: number;
   purge_at: number | null;
@@ -160,7 +161,7 @@ async function rateLimit(request: Request, scope: string, now: number, max: numb
 const visibleRound = `r.published_at IS NOT NULL AND r.paused_at IS NULL AND r.completed_at IS NULL AND LEAST(r.close_at, r.purge_at) > ?`;
 
 const winnerJoin = `
-  SELECT w.id, w.round_id, w.prize, w.submitted_at, w.shipped_at, r.title, r.announce_at, r.close_at, r.purge_at, r.territory, r.kr_import, r.tw_express
+  SELECT w.id, w.round_id, w.prize, w.submitted_at, w.shipped_at, r.title, r.kind, r.announce_at, r.close_at, r.purge_at, r.territory, r.kr_import, r.tw_express
   FROM finger_king.winners w JOIN finger_king.rounds r ON w.round_id = r.id
 `;
 
@@ -168,7 +169,7 @@ async function releaseState() {
   const now = Date.now();
   await purgeExpired(now);
   const groups = await db().prepare(`
-    SELECT id, title AS name, announce_at AS "announceAt", close_at AS "closeAt"
+    SELECT id, title AS name, kind, announce_at AS "announceAt", close_at AS "closeAt"
     FROM finger_king.rounds r WHERE ${visibleRound}
     ORDER BY announce_at, lower(title), id
   `).bind(now).all<LookupGroup>();
@@ -183,10 +184,10 @@ async function lookup(request: Request, input: Input) {
   const match = await matchingKey(account, nickname);
   await rateLimit(request, "lookup", now, 18, match);
   const row = await db().prepare(`
-    SELECT w.id, w.prize, w.submitted_at, w.shipped_at, r.title, r.announce_at, r.close_at, r.purge_at, r.territory, r.kr_import, r.tw_express
+    SELECT w.id, w.prize, w.submitted_at, w.shipped_at, r.title, r.kind, r.announce_at, r.close_at, r.purge_at, r.territory, r.kr_import, r.tw_express
     FROM finger_king.rounds r LEFT JOIN finger_king.winners w ON w.round_id = r.id AND w.match_key = ?
     WHERE r.id = ? AND ${visibleRound}
-  `).bind(match, groupId, now).first<Pick<JoinedWinner, "title" | "announce_at" | "close_at" | "purge_at" | "territory" | "kr_import" | "tw_express" | "prize" | "submitted_at" | "shipped_at"> & { id: string | null }>();
+  `).bind(match, groupId, now).first<Pick<JoinedWinner, "title" | "kind" | "announce_at" | "close_at" | "purge_at" | "territory" | "kr_import" | "tw_express" | "prize" | "submitted_at" | "shipped_at"> & { id: string | null }>();
   if (!row) throw new ApiError("group_unavailable", 409);
   if (row.announce_at > now) throw new ApiError("group_pending", 409);
   if (!row.id) return { result: null };
@@ -296,6 +297,7 @@ async function saveRound(input: Input) {
   const krImport = 0;
   const twExpress = 1;
   const now = Date.now();
+  const kind = input.kind === "king" ? "king" : "prediction";
   if ((input.announce && !announce) || (input.close && !close)) throw new ApiError("date", 400, "일정을 한국 시간으로 정확히 입력해 주세요.");
   if (announce && close && announce >= close) {
     throw new ApiError("date", 400, "배송지 입력 마감을 발표 시각보다 뒤로 설정해 주세요.");
@@ -317,11 +319,11 @@ async function saveRound(input: Input) {
   }
   const id = crypto.randomUUID();
   const inserted = await db().prepare(`
-    INSERT INTO finger_king.rounds (id, title, announce_at, close_at, purge_at, territory, kr_import, tw_express, created_at)
-    SELECT ?::text, ?::text, ?::bigint, ?::bigint, ?::bigint, ?::text, ?::integer, ?::integer, ?::bigint WHERE NOT EXISTS (SELECT 1 FROM finger_king.rounds WHERE lower(trim(title)) = lower(trim(?))
+    INSERT INTO finger_king.rounds (id, title, kind, announce_at, close_at, purge_at, territory, kr_import, tw_express, created_at)
+    SELECT ?::text, ?::text, ?::text, ?::bigint, ?::bigint, ?::bigint, ?::text, ?::integer, ?::integer, ?::bigint WHERE NOT EXISTS (SELECT 1 FROM finger_king.rounds WHERE lower(trim(title)) = lower(trim(?))
       AND completed_at IS NULL AND (close_at IS NULL OR close_at > ?))
     RETURNING id
-  `).bind(id, title, announce, close, purge, territory, krImport, twExpress, now, title, now).first<string>("id");
+  `).bind(id, title, kind, announce, close, purge, territory, krImport, twExpress, now, title, now).first<string>("id");
   if (!inserted) throw new ApiError("group_name", 409, "이미 등록된 투표명입니다.");
   return { id };
 }

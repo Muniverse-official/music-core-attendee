@@ -22,7 +22,7 @@ function errorText(error: unknown) {
   return error instanceof ClientError ? error.detail ?? errors[error.code] ?? errors.service : errors.service;
 }
 
-export function AdminDashboard({ embedded = false }: { embedded?: boolean }) {
+export function AdminDashboard({ embedded = false, kind = "prediction" }: { embedded?: boolean; kind?: "prediction" | "king" }) {
   const [rounds, setRounds] = useState<RoundSummary[] | null>(null);
   const [activeId, setActiveId] = useState("");
   const [creating, setCreating] = useState(false);
@@ -32,14 +32,15 @@ export function AdminDashboard({ embedded = false }: { embedded?: boolean }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [confirmPublish, setConfirmPublish] = useState(false);
-  const active = rounds?.find((round) => round.id === activeId);
-  const isCreating = creating || (rounds?.length === 0);
+  const visibleRounds = rounds?.filter((round) => round.kind === kind);
+  const active = visibleRounds?.find((round) => round.id === activeId);
+  const isCreating = creating || (visibleRounds?.length === 0);
   const winners = roster?.groupId === activeId ? roster.winners : null;
 
   async function loadRounds(nextId?: string) {
     const data = await post<{ rounds: RoundSummary[] }>("admin-rounds");
     setRounds(data.rounds);
-    setActiveId((current) => nextId ?? (data.rounds.some((round) => round.id === current) ? current : data.rounds[0]?.id ?? ""));
+    setActiveId((current) => nextId ?? (data.rounds.some((round) => round.id === current) ? current : data.rounds.find((round) => round.kind === kind)?.id ?? ""));
   }
 
   async function loadWinners(id: string) {
@@ -81,7 +82,7 @@ export function AdminDashboard({ embedded = false }: { embedded?: boolean }) {
     event.preventDefault();
     const form = Object.fromEntries(new FormData(event.currentTarget).entries());
     await work(async () => {
-      const data = await post<{ id: string }>("admin-save", { ...form, id: isCreating ? undefined : activeId });
+      const data = await post<{ id: string }>("admin-save", { ...form, kind, id: isCreating ? undefined : activeId });
       await loadRounds(data.id);
       setCreating(false);
       if (isCreating) setTab("winners");
@@ -138,8 +139,8 @@ export function AdminDashboard({ embedded = false }: { embedded?: boolean }) {
 
   return <div className={embedded ? "admin-app embedded" : "admin-app"}>
     {!embedded && <header className="admin-top"><div className="admin-top-wrap">
-      <div className="admin-top-brand"><Brand /><span>아이돌 핑거왕 운영 관리</span></div>
-      <a href="/music-core-attendee/finger-king/" className="admin-preview">당첨자 페이지 ↗</a>
+      <div className="admin-top-brand"><Brand /><span>{kind === "king" ? "핑거왕중왕" : "아이돌 핑거왕"} 운영 관리</span></div>
+      <a href={kind === "king" ? "/music-core-attendee/finger-king-king/" : "/music-core-attendee/finger-king/"} className="admin-preview">당첨자 페이지 ↗</a>
     </div></header>}
     <div className="admin-shell">
       <aside className="admin-sidebar">
@@ -147,18 +148,18 @@ export function AdminDashboard({ embedded = false }: { embedded?: boolean }) {
           setCreating(true); setConfirmPublish(false); setError(""); setNotice("");
         }}>＋ 투표명 추가</button></div>
         <nav aria-label="이벤트 투표 목록">
-          {rounds?.map((round) => <button className={"round-item" + (!creating && activeId === round.id ? " current" : "")}
+          {visibleRounds?.map((round) => <button className={"round-item" + (!creating && activeId === round.id ? " current" : "")}
             aria-current={!creating && activeId === round.id ? "true" : undefined}
             key={round.id} type="button" disabled={busy} onClick={() => choose(round.id)}>
             <span>{round.title}</span><small>{phaseText[round.phase]}</small>
           </button>)}
         </nav>
-        {Boolean(rounds?.length) && <select className="mobile-vote-select" aria-label="관리할 투표"
+        {Boolean(visibleRounds?.length) && <select className="mobile-vote-select" aria-label="관리할 투표"
           value={creating ? "" : activeId} disabled={busy} onChange={(event) => choose(event.target.value)}>
           <option value="" disabled>투표 선택</option>
-          {rounds?.map((round) => <option key={round.id} value={round.id}>{round.title}</option>)}
+          {visibleRounds?.map((round) => <option key={round.id} value={round.id}>{round.title}</option>)}
         </select>}
-        {rounds?.length === 0 && <p className="quiet-copy">등록된 투표가 없습니다.</p>}
+        {visibleRounds?.length === 0 && <p className="quiet-copy">등록된 투표가 없습니다.</p>}
       </aside>
       <main className="admin-main">
         <div aria-live="polite">
@@ -169,7 +170,7 @@ export function AdminDashboard({ embedded = false }: { embedded?: boolean }) {
         {isCreating ? <>
           <h1>투표명 추가</h1>
           <div className="admin-panel">
-            <RoundForm key="new" save={save} busy={busy} />
+            <RoundForm key={kind} kind={kind} save={save} busy={busy} />
           </div>
         </> : active && <>
           <div className="admin-page-title">
@@ -228,9 +229,9 @@ export function AdminDashboard({ embedded = false }: { embedded?: boolean }) {
   </div>;
 }
 
-function RoundForm({ round, save, busy }: { round?: RoundSummary; save: (event: FormEvent<HTMLFormElement>) => void; busy: boolean }) {
+function RoundForm({ round, kind = "prediction", save, busy }: { round?: RoundSummary; kind?: "prediction" | "king"; save: (event: FormEvent<HTMLFormElement>) => void; busy: boolean }) {
   return <form className="admin-form" onSubmit={save}>
-    <label><span>투표명</span><input name="title" required maxLength={100} defaultValue={round?.title} placeholder="예: 골든 핑거 예측 투표 EP.3 TREASURE" /></label>
+    <label><span>투표명</span><input name="title" required maxLength={100} defaultValue={round?.title ?? (kind === "king" ? "아이돌 핑거왕중왕 투표 | 11월의 핑거왕" : "")} placeholder="예: 골든 핑거 예측 투표 EP.3 TREASURE" /></label>
     {round && <div className="settings-grid">
       <label><span>당첨 발표 시각 <small>KST</small></span><input name="announce" type="datetime-local" defaultValue={toKstInput(round?.announce_at ?? null)} /></label>
       <label><span>배송지 입력 마감 <small>KST</small></span><input name="close" type="datetime-local" defaultValue={toKstInput(round?.close_at ?? null)} /></label>

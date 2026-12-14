@@ -15,7 +15,7 @@ export function unmountFingerAdmin() {
   host = null;
 }
 
-export function mountFingerAdmin(target: HTMLElement, token: string) {
+export function mountFingerAdmin(target: HTMLElement, token: string, kind: "prediction" | "king" = "prediction") {
   if (!/^[0-9a-f]{64}$/.test(token)) throw new Error("관리자 로그인이 필요합니다.");
   unmountFingerAdmin();
   host = target;
@@ -27,5 +27,5 @@ export function mountFingerAdmin(target: HTMLElement, token: string) {
   shadow.replaceChildren(stylesheet, mount);
   setAdminSession(token);
   root = createRoot(mount);
-  root.render(<AdminDashboard embedded />);
+  root.render(<AdminDashboard embedded kind={kind} />);
 }
