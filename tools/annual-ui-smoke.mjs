@@ -168,7 +168,7 @@ try {
   assert.match(await page.locator('#step2 .annual-guidance').innerText(), /17:30~19:00.*20:30 전.*1월 1일 새벽 1시 이후/s);
   assert.doesNotMatch(await page.locator('#step2 .annual-guidance').innerText(), /사전 방문 수령|경영센터|12월 23일/);
   assert.equal(await page.locator('#step2 details.privacy').getAttribute('open'), '');
-  assert.match(await page.locator('#privacyText').innerText(), /㈜티앤케이팩토리.*X 계정\(모두 필수\).*방청 종료 후 즉시 파기/s);
+  assert.match(await page.locator('#privacyText').innerText(), /㈜티앤케이팩토리.*X 계정\(모두 필수\).*방청 종료 시까지 보유·이용하며, 종료 후 즉시 파기.*동의하지 않으면 방청자 정보 등록과 방청 안내가 불가능하여 방청이 제한됩니다/s);
   assert.match(await page.locator('#xAccountHint').textContent(), /모든 당첨자의 방청 안내와 비상 연락/);
   assert.match(await page.locator('#contactHint').textContent(), /이메일·X DM/);
   assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '2');
@@ -180,7 +180,7 @@ try {
   await page.locator('#lang').selectOption('en');
   assert.equal(await page.locator('[data-annual-result-title]').textContent(), 'You won an audience ticket.');
   assert.equal(await page.locator('#step2 .annual-guidance h2').textContent(), '2026 Gayo Daejejeon attendance guide');
-  assert.match(await page.locator('#privacyText').innerText(), /Data controller.*X account.*immediately after attendance/s);
+  assert.match(await page.locator('#privacyText').innerText(), /Data controller.*X account.*then deleted immediately.*attendance will be restricted/s);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   if (process.env.ANNUAL_UI_NARROW_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_NARROW_SCREENSHOT, fullPage: true });
   for (const language of ['ja', 'zh-TW', 'zh-CN']) {
