@@ -2,7 +2,7 @@
   'use strict';
   const copy = {
     ko: {
-      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>방청권 당첨 확인',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>가요대제전<br>방청권 당첨 확인',
       heroDesc: '뮤니버스 계정으로 당첨 여부를 확인하고 방청자 정보를 등록해 주세요.',
       steps: ['결과 확인', '정보 입력', '완료'],
       verifyTitle: '내 당첨 결과 확인',
@@ -32,7 +32,7 @@
       under15: '방청일 기준 만 15세 이상만 참여할 수 있습니다.'
     },
     en: {
-      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>Audience Ticket Results',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>Gayo Daejejeon<br>Audience Ticket Results',
       heroDesc: 'Check your result with your Muniverse account and register your attendee information.',
       steps: ['Check result', 'Your details', 'Complete'],
       verifyTitle: 'Check your result',
@@ -62,7 +62,7 @@
       under15: 'You must be at least 15 on the attendance date.'
     },
     ja: {
-      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>観覧当選確認',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>歌謡大祭典<br>観覧当選確認',
       heroDesc: 'Muniverseアカウントで当選結果を確認し、観覧者情報をご登録ください。',
       steps: ['結果確認', '情報入力', '完了'],
       verifyTitle: '当選結果を確認',
@@ -92,7 +92,7 @@
       under15: '観覧日時点で満15歳以上の方のみ参加できます。'
     },
     'zh-TW': {
-      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>觀眾中獎確認',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>歌謠大祭典<br>觀眾中獎確認',
       heroDesc: '請使用 Muniverse 帳號確認結果並登記觀眾資料。',
       steps: ['確認結果', '填寫資料', '完成'],
       verifyTitle: '確認中獎結果',
@@ -122,7 +122,7 @@
       under15: '活動日須年滿15歲。'
     },
     'zh-CN': {
-      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>观众中奖确认',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>歌谣大祭典<br>观众中奖确认',
       heroDesc: '请使用 Muniverse 账号确认结果并登记观众信息。',
       steps: ['确认结果', '填写信息', '完成'],
       verifyTitle: '确认中奖结果',

@@ -112,8 +112,11 @@ try {
   const title = await draft.locator('#heroTitle').boundingBox();
   assert(hero && title);
   const titlePosition = (title.y + title.height / 2 - hero.y) / hero.height;
-  assert(Math.abs(titlePosition - 0.5) < 0.025, `Hero title must be vertically centered: ${titlePosition}`);
-  assert(Number.parseFloat(await draft.locator('#heroTitle').evaluate(element => getComputedStyle(element).fontSize)) >= 28);
+  const titleCenter = (title.x + title.width / 2 - hero.x) / hero.width;
+  assert(Math.abs(titleCenter - 0.5) < 0.025, `Hero title must be horizontally centered: ${titleCenter}`);
+  assert(titlePosition > 0.54 && titlePosition < 0.64, `Hero title must sit below the poster logo: ${titlePosition}`);
+  assert.match(await draft.locator('#heroTitle').innerHTML(), /가요대제전<br>방청권 당첨 확인/);
+  assert(Number.parseFloat(await draft.locator('#heroTitle').evaluate(element => getComputedStyle(element).fontSize)) >= 32);
   assert.equal(await draft.evaluate(async () => { await document.fonts.ready; return document.fonts.check('900 20px Pretendard'); }), true);
   if (process.env.ANNUAL_UI_DRAFT_SCREENSHOT) await draft.screenshot({ path: process.env.ANNUAL_UI_DRAFT_SCREENSHOT, fullPage: true });
   await draft.close();

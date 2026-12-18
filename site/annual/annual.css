@@ -86,14 +86,14 @@ html:has(> body[data-attendee-program="annual_m_pick"]) {
   inset: 0;
   display: flex;
   justify-content: center;
-  padding: 0 10%;
+  padding: 10% 10% 0;
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] .hero #heroTitle {
   color: #edf3ff;
   font-family: Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-  font-size: clamp(28px, 7.7vw, 42px);
+  font-size: clamp(30px, 8.6vw, 48px);
   font-weight: 900;
-  line-height: 1.25;
+  line-height: 1.05;
   letter-spacing: -.045em;
   text-shadow: 0 2px 8px #000c;
 }
