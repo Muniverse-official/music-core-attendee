@@ -169,6 +169,8 @@ try {
   assert.doesNotMatch(await page.locator('#step2 .annual-guidance').innerText(), /사전 방문 수령|경영센터|12월 23일/);
   assert.equal(await page.locator('#step2 details.privacy').getAttribute('open'), '');
   assert.match(await page.locator('#privacyText').innerText(), /㈜티앤케이팩토리.*X 계정\(모두 필수\).*방청 종료 후 즉시 파기/s);
+  assert.match(await page.locator('#xAccountHint').textContent(), /모든 당첨자의 방청 안내와 비상 연락/);
+  assert.match(await page.locator('#contactHint').textContent(), /이메일·X DM/);
   assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '2');
   assert.match(await page.locator('#infoDesc').textContent(), /행사 당일/);
   assert.equal(await page.locator('#step2 .important-note').isVisible(), false);

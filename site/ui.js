@@ -34,10 +34,12 @@
     document.querySelector('.done-date')?.classList.add('hidden');
 
     const copy = audienceGuideCopy[currentLanguage()];
+    const annual = document.body.dataset.attendeeProgram === 'annual_m_pick';
+    const annualCopy = annual ? window.MC_COPY?.[currentLanguage()] : null;
     const contactHint = document.getElementById('contactHint');
     const doneSub = document.getElementById('doneSub');
-    if (document.body.dataset.selectionType !== 'reserve' && contactHint) contactHint.textContent = copy.contactHint;
-    if (document.body.dataset.selectionType !== 'reserve' && doneSub) doneSub.textContent = copy.doneSub;
+    if (document.body.dataset.selectionType !== 'reserve' && contactHint) contactHint.textContent = annualCopy?.contactHint || copy.contactHint;
+    if (document.body.dataset.selectionType !== 'reserve' && doneSub) doneSub.textContent = annualCopy?.doneSub || copy.doneSub;
   }
 
   function styleRequiredLabel() {

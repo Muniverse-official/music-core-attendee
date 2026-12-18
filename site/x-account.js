@@ -28,6 +28,13 @@
       invalid: '请确认 X 账号格式。（例：@username）'
     }
   };
+  const ANNUAL_HINT = {
+    ko: '모든 당첨자의 방청 안내와 비상 연락을 위해 X 계정이 필요합니다.',
+    en: 'An X account is required for attendance notices and backup contact for every winner.',
+    ja: 'すべての当選者の観覧案内と緊急連絡のため、Xアカウントが必要です。',
+    'zh-TW': '所有中獎者都需要提供 X 帳號，以便接收觀覽通知及緊急聯絡。',
+    'zh-CN': '所有中奖者都需要提供 X 账号，以便接收观演通知及紧急联系。'
+  };
 
   const $ = (id) => document.getElementById(id);
   const currentLanguage = () => COPY[$('lang')?.value] ? $('lang').value : 'ko';
@@ -43,7 +50,8 @@
 
   function applyLanguage() {
     if ($('xAccountLabel')) $('xAccountLabel').textContent = currentCopy().label;
-    if ($('xAccountHint')) $('xAccountHint').textContent = currentCopy().hint;
+    if ($('xAccountHint')) $('xAccountHint').textContent = currentCopy().hint +
+      (document.body.dataset.attendeeProgram === 'annual_m_pick' ? ' ' + ANNUAL_HINT[currentLanguage()] : '');
   }
 
   function clearMessage() {
