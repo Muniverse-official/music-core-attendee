@@ -8,6 +8,7 @@ on:
       - 'tools/*smoke.mjs'
       - 'tools/qa-enhypen-admin-ui.mjs'
       - 'tools/qa-enhypen-venue-ui.mjs'
+      - 'tools/annual-ui-smoke.mjs'
       - '.github/workflows/attendee-ui-smoke.yml'
   push:
     branches: [main]
@@ -20,6 +21,7 @@ on:
       - 'tools/qa-enhypen-admin-ui.mjs'
       - 'tools/qa-enhypen-venue-ui.mjs'
       - 'programs/finger-king/**'
+      - 'tools/annual-ui-smoke.mjs'
       - 'site/**'
       - 'site/admin/**'
 permissions:
@@ -48,6 +50,8 @@ jobs:
         run: node tools/qa-enhypen-venue-ui.mjs
       - name: Check reserve result and separate administrator lists
         run: node tools/reserve-ui-smoke.mjs
+      - name: Check ANNUAL M PICK results and administration
+        run: node tools/annual-ui-smoke.mjs
       - name: Check simplified Finger King administration and privacy deletion
         run: node tools/finger-admin-ui-smoke.mjs
       - name: Save screenshot

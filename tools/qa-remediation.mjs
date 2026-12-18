@@ -12,7 +12,7 @@ async function availability(program,{skew=0,paused=false,testMode=false,fail=fal
  el('lang').value='ko';el('email').value='qa@example.invalid';el('nickname').value='qa';el('consent').checked=true;
  const cfg={ok:true,program,roundId:'qa-round',openAt:'2026-09-09T17:00:00+09:00',closeAt:'2026-09-10T11:00:00+09:00',paused,testMode,showEventDate:false,eventDateTba:false,publishedAt:new Date(wall-(stale?600000:1000)).toISOString()};
  class ClockDate extends Date{static now(){return wall+t+skew}}
- const document={documentElement:{dataset:{}},body:{dataset:{}},getElementById:el,hidden:false,addEventListener:(n,f)=>{listeners[n]=f}};
+ const document={documentElement:{dataset:{}},body:{dataset:program==='annual_m_pick'?{attendeeProgram:program}:{}},getElementById:el,hidden:false,addEventListener:(n,f)=>{listeners[n]=f}};
  const window={addEventListener:(n,f)=>{listeners[n]=f}};
  const ctx=vm.createContext({window,document,location:{pathname:program==='fans_pick'?'/cover-pick-attendee/':'/music-core-attendee/'},navigator:{onLine:true},Element:El,performance:{now:()=>t},Date:ClockDate,Math,AbortSignal,queueMicrotask,setTimeout:(f,delay)=>{const id=++seq;timers.set(id,{f,due:t+delay});return id},clearTimeout:id=>timers.delete(id),setInterval:()=>0,fetch:async(url)=>{if(String(url).includes('action=clock')){if(clockFail)throw Error('clock unavailable');return {ok:true,json:async()=>({ok:true,serverTime:new Date(wall+t).toISOString()})}}calls++;if(fail)throw Error('offline');return{ok:true,json:async()=>cfg,headers:new Headers({date:new Date(wall+t).toUTCString()})}}});
  vm.runInContext(source,ctx);
@@ -20,7 +20,7 @@ async function availability(program,{skew=0,paused=false,testMode=false,fail=fal
  await tick(2000);
  return{state:()=>window.AttendeeAvailability.state(),delay:()=>window.AttendeeAvailability.burstDelay('verify'),tick,calls:()=>calls,document,listeners,cfg};
 }
-for(const program of ['music_core','fans_pick']){
+for(const program of ['music_core','fans_pick','annual_m_pick']){
  let a=await availability(program);check(program+':open_at_start',a.state()==='OPEN',a.state());
  let b=await availability(program,{skew:-86400000});check(program+':device_clock_one_day_slow',b.state()==='OPEN',b.state());
  let c=await availability(program,{skew:86400000});check(program+':device_clock_one_day_fast',c.state()==='OPEN',c.state());
@@ -46,9 +46,9 @@ for(const program of ['music_core','fans_pick'])for(const failFirst of [false,tr
  if(!failFirst){check(program+':spreadsheet_formula_text_escaped',!rows[0].includes('=1+1'),{formulaStoredRaw:rows[0].includes('=1+1')});check(program+':tba_age_uses_current_date',ctx.resolveAge_({...p,event_date:'2099-12-31'},'2099-12-31')===26,ctx.resolveAge_({...p,event_date:'2099-12-31'},'2099-12-31'));}
 }
 
-for(const [program,file] of [['music_core',base+'/site/app.js'],['fans_pick',process.env.FANS_PICK_SOURCE||base+'/../cover-pick-attendee/app.js']]){
+for(const [program,file] of [['music_core',base+'/site/app.js'],['fans_pick',process.env.FANS_PICK_SOURCE||base+'/../cover-pick-attendee/app.js'],['annual_m_pick',base+'/site/app.js']]){
  const client=fs.readFileSync(file,'utf8'),from=client.indexOf('async function call('),to=client.indexOf('function errorText('),order=[];
- const ctx=vm.createContext({API:'https://example.invalid',window:{AttendeeAvailability:{burstDelay:()=>8000}},AbortController,crypto,JSON,Math,Number,encodeURIComponent,setTimeout:(fn,ms)=>{order.push(ms);if(ms===8000)queueMicrotask(fn);return ms},clearTimeout:()=>{},fetch:async()=>{order.push('fetch');return{ok:true,json:async()=>({ok:true})}}});
+ const ctx=vm.createContext({API:'https://example.invalid',annual:program==='annual_m_pick',window:{AttendeeAvailability:{burstDelay:()=>8000}},AbortController,crypto,JSON,Math,Number,encodeURIComponent,setTimeout:(fn,ms)=>{order.push(ms);if(ms===8000)queueMicrotask(fn);return ms},clearTimeout:()=>{},fetch:async()=>{order.push('fetch');return{ok:true,json:async()=>({ok:true})}}});
  vm.runInContext(client.slice(from,to),ctx);await ctx.call('verify',{});
  check(program+':network_budget_after_admission_wait',JSON.stringify(order)===JSON.stringify([8000,20000,'fetch']),order);
  const elements={};for(const id of ['step1','step2','verifyMessage','name','birthDate','phone','contactEmail'])elements[id]={value:'kept-'+id,textContent:'',classList:{add(){},remove(){}},scrollIntoView(){}};
