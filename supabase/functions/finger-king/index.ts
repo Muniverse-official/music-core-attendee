@@ -32,7 +32,7 @@ function asQuery(connection: Pick<typeof sql, "unsafe">): Query {
   return async (text, params) => {
     const result = await connection.unsafe(text, params);
     const rows = result.map((row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [
-      key, typeof value === "string" && (/^(announce_at|announceAt|close_at|closeAt|purge_at|published_at|paused_at|completed_at|created_at|submitted_at|shipped_at|total|submitted|shipped|reserve_total)$/.test(key)) && /^\d+$/.test(value) ? Number(value) : value,
+      key, typeof value === "string" && (/^(announce_at|announceAt|close_at|closeAt|purge_at|published_at|paused_at|completed_at|created_at|submitted_at|shipped_at|delivered_at|deliveredAt|total|submitted|shipped|reserve_total)$/.test(key)) && /^\d+$/.test(value) ? Number(value) : value,
     ])));
     return { rows, count: result.count };
   };

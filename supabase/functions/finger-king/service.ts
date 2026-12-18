@@ -1,4 +1,4 @@
-import { claimStatus, countryCodes, formatKst, fromKstInput, receiptRef, roundPhase, shippingFields, type AdminWinner, type Delivery, type KingUnavailable, type LookupGroup, type ReleaseState, type Round, type SelectionType, type Territory, type WinnerMatch } from "./finger.ts";
+import { claimStatus, countryCodes, formatKst, fromKstInput, receiptRef, roundPhase, shippingFields, toKstInput, type AdminWinner, type Delivery, type KingUnavailable, type LookupGroup, type ReleaseState, type Round, type SelectionType, type Territory, type WinnerMatch } from "./finger.ts";
 
 type Input = Record<string, unknown>;
 type Winner = {
@@ -10,6 +10,7 @@ type Winner = {
   delivery_box: string | null;
   submitted_at: number | null;
   shipped_at: number | null;
+  delivered_at: number | null;
 };
 type JoinedWinner = Winner & {
   title: string;
@@ -162,7 +163,7 @@ async function rateLimit(request: Request, scope: string, now: number, max: numb
 const visibleRound = `r.published_at IS NOT NULL AND r.paused_at IS NULL AND r.completed_at IS NULL AND LEAST(r.close_at, r.purge_at) > ?`;
 
 const winnerJoin = `
-  SELECT w.id, w.round_id, w.prize, w.submitted_at, w.shipped_at, r.title, r.kind, r.announce_at, r.close_at, r.purge_at, r.territory, r.kr_import, r.tw_express
+  SELECT w.id, w.round_id, w.prize, w.submitted_at, w.shipped_at, w.delivered_at, w.selection_type, r.title, r.kind, r.announce_at, r.close_at, r.purge_at, r.territory, r.kr_import, r.tw_express
   FROM finger_king.winners w JOIN finger_king.rounds r ON w.round_id = r.id
 `;
 
@@ -229,6 +230,7 @@ function parseDelivery(input: Input, round: JoinedWinner): Delivery {
   try { xAccount = clean(input.xAccount ?? "", 16, true); }
   catch { throw new ApiError("x_account"); }
   if (xAccount && !/^@?[A-Za-z0-9_]{1,15}$/.test(xAccount)) throw new ApiError("x_account");
+  if (round.kind === "king" && xAccount) throw new ApiError("x_account");
   xAccount = xAccount.replace(/^@/, "");
   const postal = clean(input.postal ?? "", 22, true);
   if ((fields.postalRequired && !postal) || (fields.domestic && !/^\d{5}$/.test(postal)) ||
@@ -257,9 +259,11 @@ async function submit(request: Request, input: Input) {
   `).bind(id, now, now).first<JoinedWinner>();
   if (!row || row.close_at <= now) throw new ApiError("closed", 409);
   if (row.submitted_at) throw new ApiError("duplicate", 409);
-  if (input.consent !== true) throw new ApiError("consent");
+  if (row.kind === "king" && row.selection_type === "reserve") throw new ApiError("reserve", 409, "본 당첨자로 확정된 후 배송지를 제출할 수 있습니다.");
+  if (row.kind !== "king" && input.consent !== true) throw new ApiError("consent");
   const delivery = parseDelivery(input, row);
-  const box = await seal({ ...delivery, consentVersion: 3 }, "delivery:" + id);
+  const box = await seal(row.kind === "king" ? { ...delivery, noticeVersion: 1, legalBasis: "prize-shipping-contract" }
+    : { ...delivery, consentVersion: 3 }, "delivery:" + id);
   const submittedAt = Date.now();
   const saved = await db().prepare(`
     UPDATE finger_king.winners SET delivery_box = ?, submitted_at = ? WHERE id = ? AND submitted_at IS NULL AND identity_box IS NOT NULL
@@ -276,10 +280,13 @@ async function purgeExpired(now = Date.now()) {
     UPDATE finger_king.winners SET delivery_box = NULL, identity_box = NULL, account_key = id, match_key = id
     WHERE (delivery_box IS NOT NULL OR identity_box IS NOT NULL) AND EXISTS (
       SELECT 1 FROM finger_king.rounds r WHERE r.id = winners.round_id AND r.published_at IS NOT NULL
-      AND (r.purge_at <= ? OR (r.purge_at IS NULL AND winners.submitted_at IS NULL
-        AND (r.close_at <= ? OR r.completed_at IS NOT NULL)))
+      AND (r.purge_at <= ? OR (r.kind = 'king' AND winners.delivered_at IS NOT NULL
+        AND winners.delivered_at + 13 * 86400000 <= ?)
+        OR (winners.submitted_at IS NULL AND (r.close_at <= ? OR r.completed_at IS NOT NULL))
+        OR (r.kind = 'king' AND winners.selection_type = 'reserve'
+          AND (r.close_at <= ? OR r.completed_at IS NOT NULL)))
     )
-  `).bind(now, now).run();
+  `).bind(now, now, now, now).run();
 }
 
 async function loadRound(id: string) {
@@ -377,13 +384,13 @@ async function listWinners(input: Input) {
   await loadRound(id);
   await purgeExpired();
   const data = await db().prepare(`
-    SELECT id, prize, selection_type, identity_box, delivery_box, submitted_at, delivery_box IS NOT NULL AS has_delivery
+    SELECT id, prize, selection_type, identity_box, delivery_box, submitted_at, delivered_at, delivery_box IS NOT NULL AS has_delivery
     FROM finger_king.winners WHERE round_id = ? ORDER BY submitted_at DESC NULLS LAST, registration_order LIMIT 1000
   `).bind(id).all<Winner & { has_delivery: number }>();
   const winners: AdminWinner[] = await Promise.all(data.results.map(async (row) => {
     const [account, nickname] = row.identity_box ? await reveal<string[]>(row.identity_box, "identity:" + row.id) : ["", ""];
     const delivery = row.delivery_box ? await reveal<Delivery>(row.delivery_box, "delivery:" + row.id) : null;
-    return { id: row.id, prize: row.prize, account, nickname, selectionType: row.selection_type, submittedAt: row.submitted_at, hasDelivery: Boolean(row.has_delivery), hasPersonalData: Boolean(row.identity_box || row.delivery_box), contactEmail: delivery?.contactEmail ?? "", xAccount: delivery?.xAccount ?? "" };
+    return { id: row.id, prize: row.prize, account, nickname, selectionType: row.selection_type, submittedAt: row.submitted_at, deliveredAt: row.delivered_at, hasDelivery: Boolean(row.has_delivery), hasPersonalData: Boolean(row.identity_box || row.delivery_box), contactEmail: delivery?.contactEmail ?? "", xAccount: delivery?.xAccount ?? "" };
   }));
   return { winners };
 }
@@ -453,7 +460,7 @@ async function promoteWinner(input: Input) {
     WHERE w.id = ? AND w.round_id = ? AND w.selection_type = 'reserve' AND w.identity_box IS NOT NULL
       AND EXISTS (SELECT 1 FROM finger_king.rounds r WHERE r.id = w.round_id AND r.kind = 'king'
         AND (r.purge_at IS NULL OR r.purge_at > ?)
-        AND (r.published_at IS NULL OR w.delivery_box IS NOT NULL OR (r.completed_at IS NULL AND r.close_at > ?)))
+        AND (r.published_at IS NULL OR (r.completed_at IS NULL AND r.close_at > ?)))
     RETURNING w.id
   `).bind(id, roundId, now, now).first<string>("id");
   if (!promoted) throw new ApiError("promote", 409, "전환할 수 없습니다. 예비 명단과 배송지 제출 상태를 다시 확인해 주세요.");
@@ -483,6 +490,29 @@ async function deletePersonalData(input: Input) {
   return { id };
 }
 
+async function markDelivered(input: Input) {
+  const id = selectedId(input.id);
+  if (input.confirm !== true) throw new ApiError("confirm", 400, "배송 완료 여부를 확인해 주세요.");
+  const date = clean(input.deliveredDate, 10);
+  const deliveredAt = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date + "T00:00:00+09:00") : NaN;
+  const now = Date.now();
+  if (!Number.isFinite(deliveredAt) || toKstInput(deliveredAt).slice(0, 10) !== date ||
+      date > toKstInput(now).slice(0, 10)) {
+    throw new ApiError("date", 400, "실제 수령 날짜를 한국 시간 날짜로 입력해 주세요.");
+  }
+  const marked = await db().prepare(`
+    UPDATE finger_king.winners w SET delivered_at = ?, shipped_at = COALESCE(shipped_at, ?)
+    WHERE w.id = ? AND w.delivered_at IS NULL AND w.delivery_box IS NOT NULL
+      AND w.submitted_at IS NOT NULL AND w.submitted_at < ?
+      AND w.selection_type = 'primary' AND EXISTS (
+        SELECT 1 FROM finger_king.rounds r WHERE r.id = w.round_id AND r.kind = 'king')
+    RETURNING w.id
+  `).bind(deliveredAt, now, id, deliveredAt + 86400000).first<string>("id");
+  if (!marked) throw new ApiError("delivered", 409, "본 당첨자의 배송지와 수령 날짜를 확인해 주세요.");
+  await purgeExpired(now);
+  return { id, deliveredAt };
+}
+
 function csvCell(value: unknown) {
   const text = String(value ?? "");
   const guarded = /^[\s\ufeff]*[=+\-@]/u.test(text) ? "'" + text : text;
@@ -501,9 +531,11 @@ async function exportDelivery(input: Input) {
   await purgeExpired(now);
   if (round.purge_at !== null && round.purge_at <= now) throw new ApiError("expired", 409, "배송지 보유 기한이 지났습니다.");
   const data = await db().prepare(`
-    SELECT id, prize, delivery_box, submitted_at FROM finger_king.winners
-    WHERE round_id = ? AND selection_type = ? AND delivery_box IS NOT NULL
-    ORDER BY submitted_at
+    SELECT w.id, w.prize, w.delivery_box, w.submitted_at FROM finger_king.winners w
+    JOIN finger_king.rounds r ON r.id = w.round_id
+    WHERE w.round_id = ? AND w.selection_type = ? AND w.delivery_box IS NOT NULL
+      AND (r.kind <> 'king' OR w.delivered_at IS NULL)
+    ORDER BY w.submitted_at
   `).bind(id, selectionType).all<Winner>();
   const rows = await Promise.all(data.results.map(async (row) => {
     const d = await reveal<Delivery>(row.delivery_box!, "delivery:" + row.id);
@@ -527,6 +559,7 @@ const adminActions: Record<string, (input: Input) => Promise<unknown>> = Object.
   "admin-promote": promoteWinner,
   "admin-remove": removeWinner,
   "admin-delete-personal-data": deletePersonalData,
+  "admin-delivered": markDelivered,
   "admin-export": exportDelivery,
 }));
 return { readInput, releaseState, lookup, submit, adminActions };

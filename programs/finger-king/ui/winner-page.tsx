@@ -105,7 +105,7 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
     try {
       const data = await post<{ result: WinnerMatch | null }>("lookup", { groupId, account, nickname });
       setResult(data.result);
-      if (king && data.result?.status === "open") setView("delivery");
+      if (king && data.result?.status === "open" && data.result.selectionType === "primary") setView("delivery");
     } catch (err) {
       const code = err instanceof ClientError ? err.code : "service";
       setError(code);
@@ -164,11 +164,11 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
             <button type="button" className="text-button back-button" onClick={() => setView("lookup")}><span aria-hidden="true">←</span> {t.back}</button>}
           {king && <p className="selection-status"><span className={"status-chip " + (reserve ? "reserve" : "open")}>{reserve?.label ?? t.statuses.open}</span></p>}
           <h2 id="lookup-title">{reserve?.delivery ?? t.delivery}</h2>
-          <p className="card-intro">{reserve ? <>{reserve.intro} {reserve.wait}</> : t.deliveryHelp}</p>
+          <p className="card-intro">{reserve ? <>{reserve.intro} {reserve.wait}</> : king ? kingPrivacy[language].recipient : t.deliveryHelp}</p>
           {!(king && preview) && <div className="selected-prize"><span>{result.round}</span><strong>{result.prize}</strong>
-            <small>{t.deadline} {formatKst(result.closeAt, language)}</small></div>}
+            {!king && <small>{t.deadline} {formatKst(result.closeAt, language)}</small>}</div>}
           {preview && <PreviewNote language={language} />}
-          <DeliveryForm winner={result} language={language} previewCountry={preview?.country} onSuccess={(selectionType) => {
+          <DeliveryForm winner={result} language={language} king={king} previewCountry={preview?.country} onSuccess={(selectionType) => {
             setResult({ ...result, selectionType, status: "submitted", token: undefined });
             setView("done");
           }} />
@@ -198,7 +198,7 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
             </Field>}
             {!error && groups?.length === 0 && <p className="status-line" role="status">{unavailableMessage}</p>}
             {!error && groups === null && <p className="status-line" role="status">{t.errors.service}</p>}
-            {!error && selectedGroup && selectedGroup.announceAt > Date.now() && <p className="status-line">
+            {!king && !error && selectedGroup && selectedGroup.announceAt > Date.now() && <p className="status-line">
               {t.scheduled} {formatKst(selectedGroup.announceAt, language)}
             </p>}
             <div className="form-grid">
@@ -207,6 +207,7 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
               <Field label={t.nickname}><input name="nickname" value={nickname} required maxLength={100}
                 autoComplete="off" disabled={pending} onChange={(event) => { setNickname(event.target.value); clearResult(); }} /></Field>
             </div>
+            {king && <p className="field-hint">{kingPrivacy[language].lookup}</p>}
             <button className="primary-button" type="submit" disabled={pending || !groupId}>{pending ? t.checking : t.check}<span aria-hidden="true">→</span></button>
           </form>
           <div aria-live="polite" aria-atomic="true">
@@ -222,8 +223,8 @@ export function WinnerPage({ admin, initialState, preview, previewEmpty = false 
               </div>
               <p>{result.prize}</p>
               {reserve && <small>{reserve.wait}</small>}
-              {result.status === "open" && <>
-                <small>{t.deadline} {formatKst(result.closeAt, language)}</small>
+              {result.status === "open" && !reserve && <>
+                {!king && <small>{t.deadline} {formatKst(result.closeAt, language)}</small>}
                 <button type="button" className="secondary-button" onClick={() => setView("delivery")}>{reserve?.delivery ?? t.openForm} <span aria-hidden="true">→</span></button>
               </>}
             </div>}
@@ -249,6 +250,14 @@ const previewNotice: Record<Language, [intro: string, details: string]> = {
   "zh-CN": ["此为测试预览。", "输入的信息不会发送或保存。"],
 };
 
+const kingPrivacy: Record<Language, { controller: string; basis: string; basisText: string; lookup: string; recipient: string; retention: string; noSubmission: string }> = {
+  ko: { controller: "개인정보 처리자", basis: "처리 근거", basisText: "경품 발송을 위한 계약 이행(개인정보 보호법 제15조 제1항 제4호)", lookup: "㈜티앤케이팩토리가 가입 이메일·닉네임을 당첨 확인에 사용합니다. 배송정보는 본 당첨자에게만 받습니다.", recipient: "당첨자 본인의 배송정보를 입력해 주세요. 타인의 정보를 대신 입력하지 마세요.", retention: "경품이 수령인에게 도착한 날부터 14일 이내 파기", noSubmission: "배송정보를 제출하지 않으면 경품을 발송할 수 없습니다.", },
+  en: { controller: "Data controller", basis: "Legal basis", basisText: "Performance of the prize shipping agreement", lookup: "TNK Factory Co., Ltd. uses your sign-up email and nickname to check your result. Shipping details are requested only from confirmed winners.", recipient: "Enter your own shipping details as the confirmed winner. Do not enter someone else's details.", retention: "Deleted within 14 days after the prize reaches the recipient", noSubmission: "We cannot ship your prize without shipping details.", },
+  ja: { controller: "個人情報取扱事業者", basis: "処理の根拠", basisText: "賞品発送のための契約履行", lookup: "株式会社TNK Factoryは登録メールアドレスとニックネームを当選確認に使用します。配送情報は確定当選者からのみ取得します。", recipient: "確定当選者ご本人のお届け先情報をご入力ください。他の方の情報は入力しないでください。", retention: "賞品が受取人に届いてから14日以内に削除", noSubmission: "お届け先情報を提出いただけない場合、賞品を発送できません。", },
+  "zh-TW": { controller: "個人資料處理者", basis: "處理依據", basisText: "履行獎品配送協議", lookup: "TNK Factory Co., Ltd. 使用註冊信箱及暱稱確認中獎結果。僅向正式中獎者收集配送資料。", recipient: "請填寫正式中獎者本人的配送資料，勿代填他人資料。", retention: "獎品送達收件人後14日內刪除", noSubmission: "未提供配送資料將無法寄送獎品。", },
+  "zh-CN": { controller: "个人信息处理者", basis: "处理依据", basisText: "履行奖品配送协议", lookup: "TNK Factory Co., Ltd. 使用注册邮箱和昵称核对中奖结果。仅向正式中奖者收集配送信息。", recipient: "请填写正式中奖者本人的配送信息，不要代填他人信息。", retention: "奖品送达收件人后14日内删除", noSubmission: "未提供配送信息将无法寄送奖品。", },
+};
+
 function PreviewNote({ language }: { language: Language }) {
   const [intro, details] = previewNotice[language];
   return <p className="status-line preview-note" role="note">
@@ -265,8 +274,8 @@ const kingEmpty: Record<Language, [result: string, hint: string]> = {
   "zh-CN": ["未找到此 Muniverse 账号的中奖记录。", "请确认注册邮箱和昵称。"],
 };
 
-function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
-  winner: WinnerMatch; language: Language; onSuccess: (selectionType: SelectionType) => void; previewCountry?: string;
+function DeliveryForm({ winner, language, king, onSuccess, previewCountry }: {
+  winner: WinnerMatch; language: Language; king: boolean; onSuccess: (selectionType: SelectionType) => void; previewCountry?: string;
 }) {
   const t = winnerCopy[language];
   const [country, setCountry] = useState(previewCountry ?? "");
@@ -280,7 +289,7 @@ function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
   const fields = shippingFields(country, winner.krImport);
   const purpose = winner.selectionType === "reserve" ? reserveCopy[language].purpose : t.purposeText;
   const postalPattern = fields.domestic ? "[0-9]{5}" : country === "JP" ? "[0-9]{3}-?[0-9]{4}" : undefined;
-  const collectedItems = [...t.collectedItems];
+  const collectedItems = king ? t.collectedItems.slice(0, -1) : [...t.collectedItems];
   if (fields.koreanClearance) collectedItems.push(copy.clearance);
   if (fields.taiwanEzWay) collectedItems.push(copy.ezWayItem);
 
@@ -291,7 +300,7 @@ function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
     setError("");
     setPending(true);
     try {
-      const saved = await post<{ selectionType: SelectionType }>("submit", { ...Object.fromEntries(form.entries()), token: winner.token, consent: form.has("consent") });
+      const saved = await post<{ selectionType: SelectionType }>("submit", { ...Object.fromEntries(form.entries()), token: winner.token, ...(!king ? { consent: form.has("consent") } : {}) });
       onSuccess(saved.selectionType ?? winner.selectionType);
     } catch (err) {
       setError(err instanceof ClientError ? err.code : "service");
@@ -316,9 +325,9 @@ function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
       <Field label={t.contactEmail}><input name="contactEmail" type="email" placeholder="name@example.com" maxLength={254} required autoComplete="shipping email"
         autoCapitalize="none" spellCheck={false} aria-describedby="contact-email-help" /></Field>
       <p className="field-hint" id="contact-email-help">{t.contactEmailHelp}</p>
-      <Field label={t.xAccount} optional={t.optional}><input name="xAccount" placeholder="@username" maxLength={16} pattern="@?[A-Za-z0-9_]{1,15}" autoComplete="off"
+      {!king && <><Field label={t.xAccount} optional={t.optional}><input name="xAccount" placeholder="@username" maxLength={16} pattern="@?[A-Za-z0-9_]{1,15}" autoComplete="off"
         autoCapitalize="none" spellCheck={false} aria-describedby="x-account-help" /></Field>
-      <p className="field-hint" id="x-account-help">{t.xAccountHelp}</p>
+      <p className="field-hint" id="x-account-help">{t.xAccountHelp}</p></>}
       {!fields.domestic && <div className="form-grid">
         <Field label={country === "JP" ? copy.prefecture : country === "TW" ? copy.county : t.region} optional={fields.regionRequired ? undefined : t.optional}>
           <input name="region" maxLength={110} required={fields.regionRequired} autoComplete="shipping address-level1" />
@@ -342,17 +351,19 @@ function DeliveryForm({ winner, language, onSuccess, previewCountry }: {
     <section className="privacy-notice" aria-labelledby="privacy-title">
       <h3 id="privacy-title">{t.privacy}</h3>
       <dl>
+        {king && <><dt>{kingPrivacy[language].controller}</dt><dd>㈜티앤케이팩토리 (TNK Factory Co., Ltd.)</dd></>}
+        {king && <><dt>{kingPrivacy[language].basis}</dt><dd>{kingPrivacy[language].basisText}</dd></>}
         <dt>{t.purpose}</dt><dd>{purpose}{fields.koreanClearance || fields.taiwanEzWay ? " · " + copy.purpose : ""}</dd>
         <dt>{t.items}</dt>
         <dd>{collectedItems.map((item, index) => <Fragment key={item}>
           <span className="copy-phrase">{item}{index < collectedItems.length - 1 ? t.itemSeparator : ""}</span>
           {index < collectedItems.length - 1 && t.itemSeparator === "," ? " " : ""}
         </Fragment>)}</dd>
-        <dt>{t.retention}</dt><dd>{winner.purgeAt ? formatKst(winner.purgeAt, language) : copy.retention}</dd>
+        <dt>{t.retention}</dt><dd>{king ? kingPrivacy[language].retention : winner.purgeAt ? formatKst(winner.purgeAt, language) : copy.retention}</dd>
       </dl>
-      <p>{t.decline}</p>
+      <p>{king ? kingPrivacy[language].noSubmission : t.decline}</p>
     </section>
-    <label className="checkbox-row"><input type="checkbox" key={country} name="consent" required /><span>{t.agree}</span></label>
+    {!king && <label className="checkbox-row"><input type="checkbox" key={country} name="consent" required /><span>{t.agree}</span></label>}
     <button className="primary-button" type="submit" disabled={Boolean(previewCountry) || pending || !country || fields.suspended}>{pending ? t.sending : t.send}<span aria-hidden="true">→</span></button>
     {error && <p className="form-error" role="alert">{error === "shipping_unavailable" ? copy.suspended : error === "customs" ? copy.customsError : t.errors[error as keyof typeof t.errors] ?? t.errors.service}</p>}
   </form>;

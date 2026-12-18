@@ -44,6 +44,7 @@ export type AdminWinner = {
   prize: string;
   selectionType: SelectionType;
   submittedAt: number | null;
+  deliveredAt: number | null;
   hasDelivery: boolean;
   hasPersonalData: boolean;
   contactEmail: string;

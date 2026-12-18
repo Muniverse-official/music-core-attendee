@@ -130,7 +130,7 @@ export function AdminDashboard({ embedded = false, kind = "prediction" }: { embe
   }
 
   async function promote(winner: AdminWinner) {
-    if (!window.confirm(`${winner.nickname} 님을 본 당첨자로 전환할까요?\n이미 제출된 배송지는 유지됩니다. 최종 당첨 안내는 개별 연락해 주세요.`)) return;
+    if (!window.confirm(`${winner.nickname} 님을 본 당첨자로 전환할까요?\n전환 후 당첨자에게 배송지 제출을 안내해 주세요.`)) return;
     await work(async () => {
       await post("admin-promote", { id: winner.id, roundId: activeId, confirm: true });
       await Promise.all([loadRounds(activeId), loadWinners(activeId)]);
@@ -154,6 +154,16 @@ export function AdminDashboard({ embedded = false, kind = "prediction" }: { embe
       await post("admin-delete-personal-data", { id: winner.id, confirm: true });
       await loadWinners(activeId);
       setNotice("선택한 당첨자의 개인정보를 삭제했습니다.");
+    });
+  }
+
+  async function markDelivered(winner: AdminWinner, deliveredDate: string) {
+    const target = winner.nickname ? `${winner.nickname} 님` : `접수번호 ${receiptRef(winner.id)}`;
+    if (!window.confirm(`${target}의 경품이 ${deliveredDate}에 실제로 도착했는지 배송 조회 결과를 확인하셨나요?\n이 날짜를 기준으로 개인정보가 14일 이내에 자동 삭제됩니다.`)) return;
+    await work(async () => {
+      await post("admin-delivered", { id: winner.id, deliveredDate, confirm: true });
+      await loadWinners(activeId);
+      setNotice("수령일을 기록했습니다. 개인정보는 수령일로부터 14일 이내에 자동 삭제됩니다.");
     });
   }
 
@@ -248,11 +258,11 @@ export function AdminDashboard({ embedded = false, kind = "prediction" }: { embe
             {!active.published_at && <RosterImport key={`${active.id}-${selection}`} label={listLabel} busy={busy} onImport={importRoster} onError={setError} />}
             <section className="admin-panel">
               <div className="section-heading"><div><h2>{listLabel} 명단</h2><p>{!king ? "개인정보 제출 여부를 확인하고 제출 정보를 내려받을 수 있습니다." : selection === "reserve"
-                ? "예비 당첨자는 배송지를 미리 등록할 수 있습니다. 본 당첨으로 전환하면 등록된 배송지가 배송용 CSV에 포함됩니다."
-                : "배송용 CSV에는 배송지를 제출한 본 당첨자가 포함됩니다."}</p></div>
+                ? "예비 당첨자는 접수 마감 전에 본 당첨자로 전환한 뒤 배송지를 제출할 수 있습니다."
+                : "배송 조회에서 실제 도착일을 확인해 기록하세요. 해당 날짜부터 14일 이내에 개인정보가 자동 삭제됩니다. 내려받은 CSV는 전달 후 삭제하고, 배송 대행업체에도 같은 기한 내 삭제를 요청하세요."}</p></div>
                 <button className="admin-outline" type="button" disabled={busy || !listedWinners?.some((row) => row.hasDelivery)} onClick={() => void download()}>{exportLabel} ↓</button>
               </div>
-              <WinnerTable winners={listedWinners} king={king} canRemove={!active.published_at} busy={busy} onRemove={remove} onDeletePersonalData={deletePersonalData}
+              <WinnerTable winners={listedWinners} king={king} canRemove={!active.published_at} busy={busy} onRemove={remove} onDeletePersonalData={deletePersonalData} onDelivered={king && selection === "primary" ? markDelivered : undefined}
                 onPromote={king && selection === "reserve" ? promote : undefined}
                 canPromotePending={!active.published_at || (active.phase !== "completed" && (active.close_at ?? 0) > Date.now())} />
             </section>
@@ -308,11 +318,14 @@ function RosterImport({ label, busy, onImport, onError }: { label: string; busy:
   </section>;
 }
 
-function WinnerTable({ winners, king, canRemove, busy, onRemove, onDeletePersonalData, onPromote, canPromotePending }: {
+function WinnerTable({ winners, king, canRemove, busy, onRemove, onDeletePersonalData, onDelivered, onPromote, canPromotePending }: {
   winners: AdminWinner[] | null; king: boolean; canRemove?: boolean; busy: boolean;
   onRemove?: (winner: AdminWinner) => void; onDeletePersonalData?: (winner: AdminWinner) => void;
+  onDelivered?: (winner: AdminWinner, deliveredDate: string) => void;
   onPromote?: (winner: AdminWinner) => void; canPromotePending: boolean;
 }) {
+  const [deliveryDates, setDeliveryDates] = useState<Record<string, string>>({});
+  const today = toKstInput(Date.now()).slice(0, 10);
   if (!winners) return <p className="table-empty">명단을 불러오는 중입니다…</p>;
   if (!winners.length) return <p className="table-empty">등록된 당첨자가 없습니다.</p>;
   return <div className="table-frame" tabIndex={0}><table className={king ? "winner-table king-winner-table" : "winner-table"}>
@@ -320,15 +333,21 @@ function WinnerTable({ winners, king, canRemove, busy, onRemove, onDeletePersona
       {king && <><th scope="col">닉네임</th><th scope="col">제출 상태</th><th scope="col">관리</th></>}
       <th scope="col">접수번호</th><th scope="col">뮤니버스 가입 이메일</th>{!king && <th scope="col">닉네임</th>}
       <th scope="col">경품명</th>{!king && <th scope="col">제출 상태</th>}
-      <th scope="col">연락 가능한 이메일</th><th scope="col">X(트위터) 계정</th><th scope="col">접수 시각</th>{!king && <th scope="col">관리</th>}
+      <th scope="col">연락 가능한 이메일</th>{!king && <th scope="col">X(트위터) 계정</th>}<th scope="col">접수 시각</th>{king && <th scope="col">수령 확인일</th>}{!king && <th scope="col">관리</th>}
     </tr></thead>
     <tbody>{winners.map((winner) => {
       const nickname = <td>{winner.nickname || "—"}</td>;
       const status = <td><span className={"row-status" + (winner.hasDelivery ? " received" : "")}>
         {!winner.hasPersonalData ? "개인정보 삭제됨" : winner.submittedAt ? "제출 완료" : "미제출"}</span></td>;
       const actions = <td><div className="winner-actions">
-        {onPromote && <button type="button" className="admin-outline" disabled={busy || !winner.hasPersonalData || (!winner.hasDelivery && !canPromotePending)}
+        {onPromote && <button type="button" className="admin-outline" disabled={busy || !winner.hasPersonalData || !canPromotePending}
           onClick={() => onPromote(winner)}>본 당첨자로 전환</button>}
+        {onDelivered && winner.hasDelivery && !winner.deliveredAt && <>
+          <input type="date" aria-label={`${winner.nickname || receiptRef(winner.id)} 실제 수령일`} value={deliveryDates[winner.id] ?? ""} max={today}
+            onChange={(event) => setDeliveryDates((current) => ({ ...current, [winner.id]: event.target.value }))} />
+          <button type="button" className="admin-outline" disabled={busy || !deliveryDates[winner.id]}
+            onClick={() => onDelivered(winner, deliveryDates[winner.id])}>도착 확인</button>
+        </>}
         {canRemove ? <button type="button" className="admin-quiet remove" disabled={busy} onClick={() => onRemove?.(winner)}>명단에서 제외</button> :
           <button type="button" className="admin-quiet remove" disabled={busy || !winner.hasPersonalData} onClick={() => onDeletePersonalData?.(winner)}>개인정보 삭제</button>}
       </div></td>;
@@ -336,7 +355,7 @@ function WinnerTable({ winners, king, canRemove, busy, onRemove, onDeletePersona
         {king && <>{nickname}{status}{actions}</>}
         <td>{receiptRef(winner.id)}</td><td>{winner.account || "삭제됨"}</td>{!king && nickname}
         <td>{winner.prize}</td>{!king && status}
-        <td>{winner.contactEmail || "—"}</td><td>{winner.xAccount || "—"}</td><td>{winner.submittedAt ? formatKst(winner.submittedAt) : "—"}</td>
+        <td>{winner.contactEmail || "—"}</td>{!king && <td>{winner.xAccount || "—"}</td>}<td>{winner.submittedAt ? formatKst(winner.submittedAt) : "—"}</td>{king && <td>{winner.deliveredAt ? toKstInput(winner.deliveredAt).slice(0, 10) : "—"}</td>}
         {!king && actions}
       </tr>;
     })}</tbody>
