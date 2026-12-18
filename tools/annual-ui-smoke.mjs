@@ -16,6 +16,7 @@ const draftId = '33333333-3333-4333-8333-333333333333';
 const roundConfig = { event_date: '2026-12-31', event_date_tba: 'false', registration_open_at: '',
   registration_close_at: '', show_event_date: 'true', test_mode: 'false', registration_paused: 'false' };
 let published = false;
+let submitted = false;
 let winners = [];
 
 try {
@@ -49,12 +50,17 @@ try {
     requests.push({ action: url.searchParams.get('action'), body });
     let result, status = 200;
     if (url.searchParams.get('action') === 'verify') {
-      if (body.email === 'winner@example.invalid' && body.nickname === 'Annual Winner')
-        result = { ok: true, token: 'qa-token', selectionType: 'primary', eventDate: '2026-12-31', eventDateTba: false };
+      if (body.email === 'winner@example.invalid' && body.nickname === 'Annual Winner') {
+        result = submitted ? { ok: false, code: 'ALREADY_SUBMITTED', selectionType: 'primary' } :
+          { ok: true, token: 'qa-token', selectionType: 'primary', eventDate: '2026-12-31', eventDateTba: false };
+        if (submitted) status = 409;
+      } else if (body.email === 'reserve@example.invalid' && body.nickname === 'Annual Reserve')
+        result = { ok: true, token: 'qa-token', selectionType: 'reserve', eventDate: '2026-12-31', eventDateTba: false };
       else { result = { ok: false, code: 'WINNER_NOT_LISTED' }; status = 404; }
     } else if (url.searchParams.get('action') === 'submit') {
       assert.equal(body.token, 'qa-token');
       assert.equal(body.privacy_consent, true);
+      submitted = true;
       result = { ok: true, registered: true, eventDate: '2026-12-31' };
     } else assert.fail('Unexpected public action');
     return route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(result) });
@@ -91,7 +97,8 @@ try {
   draft.on('pageerror', e => errors.push(e.message));
   await draft.goto(`${base}annual/`);
   await draft.waitForFunction(() => document.querySelector('#closedTitle')?.textContent === '방청권 발표를 준비 중입니다.');
-  assert.match(await draft.locator('#annualEvent').textContent(), /가요대제전.*일산 MBC.*추후 안내/);
+  assert.equal(await draft.locator('.annual-winner-notice:visible').count(), 0);
+  assert.doesNotMatch(await draft.locator('main').innerText(), /일산 MBC|입장 시각/);
   assert.equal(await draft.locator('#verifyBtn').isVisible(), false);
   await draft.close();
 
@@ -100,15 +107,20 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(`${base}annual/`);
   await page.waitForFunction(() => document.documentElement.dataset.availability === 'open');
+  assert.equal(await page.locator('.annual-winner-notice:visible').count(), 0);
   await page.locator('#email').fill('loser@example.invalid');
   await page.locator('#nickname').fill('Not Winner');
   await page.locator('#verifyBtn').click();
   await page.locator('#verifyMessage strong').getByText('당첨되지 않았습니다.').waitFor();
+  assert.equal(await page.locator('.annual-winner-notice:visible').count(), 0);
   await page.locator('#email').fill('winner@example.invalid');
   await page.locator('#nickname').fill('Annual Winner');
   await page.locator('#verifyBtn').click();
   await page.locator('#step2').waitFor({ state: 'visible' });
+  assert.match(await page.locator('#step2 .annual-winner-notice').innerText(), /가요대제전.*12\.31.*일산 MBC.*추후 안내/s);
   assert.match(await page.locator('#infoDesc').textContent(), /행사 당일/);
+  assert.equal(await page.locator('.choice-card:has(input:checked)').first().evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(28, 41, 62)');
+  if (process.env.ANNUAL_UI_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_SCREENSHOT, fullPage: true });
   await page.locator('#name').fill('Annual QA');
   await page.locator('#birthDate').fill('2000-01-01');
   await page.locator('#koreanPhone').fill('010-1234-5678');
@@ -117,9 +129,32 @@ try {
   assert.equal(await page.locator('#consent').isChecked(), true);
   await page.locator('#submitBtn').click();
   await page.locator('#done').waitFor({ state: 'visible' });
+  assert.match(await page.locator('#done .annual-winner-notice').innerText(), /일산 MBC/);
   assert.match(await page.locator('#doneSub').textContent(), /입장 시각/);
   assert(requests.some(r => r.action === 'submit'));
   await page.close();
+
+  const already = await context.newPage();
+  already.on('pageerror', e => errors.push(e.message));
+  await already.goto(`${base}annual/`);
+  await already.waitForFunction(() => document.documentElement.dataset.availability === 'open');
+  await already.locator('#email').fill('winner@example.invalid');
+  await already.locator('#nickname').fill('Annual Winner');
+  await already.locator('#verifyBtn').click();
+  await already.locator('#already').waitFor({ state: 'visible' });
+  assert.match(await already.locator('#already .annual-winner-notice').innerText(), /일산 MBC/);
+  await already.close();
+
+  const reserve = await context.newPage();
+  reserve.on('pageerror', e => errors.push(e.message));
+  await reserve.goto(`${base}annual/`);
+  await reserve.waitForFunction(() => document.documentElement.dataset.availability === 'open');
+  await reserve.locator('#email').fill('reserve@example.invalid');
+  await reserve.locator('#nickname').fill('Annual Reserve');
+  await reserve.locator('#verifyBtn').click();
+  await reserve.locator('#step2').waitFor({ state: 'visible' });
+  assert.equal(await reserve.locator('.annual-winner-notice:visible').count(), 0);
+  await reserve.close();
 
   const admin = await context.newPage();
   admin.on('pageerror', e => errors.push(e.message));
@@ -138,7 +173,7 @@ try {
   await admin.locator('#winnerRows tr').first().waitFor();
   assert(requests.some(r => r.action === 'add_winners' && r.program === 'annual_m_pick'));
   assert.deepEqual(errors, []);
-  console.log('PASS ANNUAL M PICK draft, result, registration, and admin roster flow');
+  console.log('PASS ANNUAL M PICK notice placement, result, registration, and admin roster flow');
 } finally {
   await browser.close();
 }

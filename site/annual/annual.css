@@ -15,7 +15,7 @@ html:has(> body[data-attendee-program="annual_m_pick"]) {
 }
 
 .attendance-compact[data-attendee-program="annual_m_pick"] .hero {
-  min-height: 252px;
+  min-height: 220px;
   padding: 30px 22px;
   border-color: #a47d3d;
   background: linear-gradient(120deg, #0a1021, #152139 50%, #0a1021);
@@ -71,14 +71,45 @@ html:has(> body[data-attendee-program="annual_m_pick"]) {
   color: #f6d99e;
   font-size: .92em;
 }
-.attendance-compact[data-attendee-program="annual_m_pick"] .hero .annual-event {
+.attendance-compact[data-attendee-program="annual_m_pick"] .annual-winner-notice {
+  margin: 12px 0 18px;
+  padding: 15px 17px;
+  border: 1px solid #967243;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #211c18, #22283b);
+  color: #f4e7d0;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .annual-winner-notice strong {
   display: block;
-  margin: 8px 0 0;
-  color: #f2dfbb;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.45;
-  text-align: center;
+  color: #f5d89c;
+  font-size: 15px;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .annual-winner-notice p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"][data-selection-type="reserve"] .annual-winner-notice {
+  display: none;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .choice-card:has(input:checked) {
+  border-color: #d1aa65;
+  background: #1c293e;
+  box-shadow: 0 0 0 2px #d1aa6529;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .choice-card input {
+  accent-color: var(--action);
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .choice-card span {
+  color: #f4e9d5;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] :is(.event-date-card strong, .important-note strong) {
+  color: #f4d28d;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .consent-card input:checked + .check-ui {
+  color: #191c23;
+  background: var(--action);
+  border-color: var(--action);
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] :is(.panel, #closedCard.closed-card) {
   border-color: #3a4253;
@@ -89,7 +120,7 @@ html:has(> body[data-attendee-program="annual_m_pick"]) {
 
 @media (max-width: 620px) {
   .attendance-compact[data-attendee-program="annual_m_pick"] .hero {
-    min-height: 216px;
+    min-height: 190px;
     padding: 25px 14px;
   }
 }

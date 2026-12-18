@@ -4,6 +4,7 @@
     ko: {
       heroTitle: '2026 ANNUAL M PICK<br><em>방청권 당첨 확인</em>',
       heroDesc: '뮤니버스 계정으로 당첨 여부를 확인하고 방청자 정보를 등록해 주세요.',
+      winnerNoticeTitle: '당첨자 방청 안내',
       eventLine: '2026 MBC 가요대제전 · 12.31 · 일산 MBC · 입장 시각 추후 안내',
       infoDesc: '행사 당일 본인 확인과 방청 안내에 사용할 정보를 입력합니다.',
       eventDate: '방청일',
@@ -14,6 +15,7 @@
     en: {
       heroTitle: '2026 ANNUAL M PICK<br><em>Audience Ticket Results</em>',
       heroDesc: 'Check your result with your Muniverse account and register your attendee information.',
+      winnerNoticeTitle: 'Winner attendance details',
       eventLine: '2026 MBC Gayo Daejejeon · 31 Dec · MBC Ilsan · Entry time to be announced',
       eventDate: 'Attendance date',
       doneSub: 'Entry time and other details will be sent later to the contact details you registered.',
@@ -23,6 +25,7 @@
     ja: {
       heroTitle: '2026 ANNUAL M PICK<br><em>観覧当選確認</em>',
       heroDesc: 'Muniverseアカウントで当選結果を確認し、観覧者情報をご登録ください。',
+      winnerNoticeTitle: '当選者向け観覧案内',
       eventLine: '2026 MBC歌謡大祭典 · 12.31 · MBC一山 · 入場時間は後日案内',
       infoDesc: 'イベント当日の本人確認と観覧案内に使用する情報を入力してください。',
       eventDate: '観覧日',
@@ -33,6 +36,7 @@
     'zh-TW': {
       heroTitle: '2026 ANNUAL M PICK<br><em>觀眾中獎確認</em>',
       heroDesc: '請使用 Muniverse 帳號確認結果並登記觀眾資料。',
+      winnerNoticeTitle: '中獎者觀覽資訊',
       eventLine: '2026 MBC 歌謠大祭典 · 12.31 · MBC 一山 · 入場時間另行通知',
       infoDesc: '請填寫活動當日本人確認與觀眾通知所需資料。',
       eventDate: '觀眾活動日期',
@@ -43,6 +47,7 @@
     'zh-CN': {
       heroTitle: '2026 ANNUAL M PICK<br><em>观众中奖确认</em>',
       heroDesc: '请使用 Muniverse 账号确认结果并登记观众信息。',
+      winnerNoticeTitle: '中奖者观览信息',
       eventLine: '2026 MBC 歌谣大祭典 · 12.31 · MBC 一山 · 入场时间另行通知',
       infoDesc: '请填写活动当天身份核验及观众通知所需信息。',
       eventDate: '观众活动日期',
@@ -52,9 +57,12 @@
     }
   };
   for (const [lang, values] of Object.entries(copy)) Object.assign(window.MC_COPY[lang], values);
-  const event = document.getElementById('annualEvent');
   const language = document.getElementById('lang');
-  const applyEvent = () => { if (event) event.textContent = copy[language?.value]?.eventLine || copy.ko.eventLine; };
-  language?.addEventListener('change', applyEvent);
-  applyEvent();
+  const applyNotice = () => {
+    const values = copy[language?.value] || copy.ko;
+    document.querySelectorAll('[data-annual-event]').forEach(node => { node.textContent = values.eventLine; });
+    document.querySelectorAll('[data-annual-notice-title]').forEach(node => { node.textContent = values.winnerNoticeTitle; });
+  };
+  language?.addEventListener('change', applyNotice);
+  applyNotice();
 })();

@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../availability.css?v=20260908-qa9">
   <link rel="stylesheet" href="../mobile-iphone.css?v=20260908-iphone1">
 <link rel="stylesheet" href="../attendance-layout.css?v=20261116-full-height">
-<link rel="stylesheet" href="../account-guide.css?v=1"><link rel="stylesheet" href="./annual.css?v=1"></head>
+<link rel="stylesheet" href="../account-guide.css?v=1"><link rel="stylesheet" href="./annual.css?v=2"></head>
 <body class="attendance-compact" data-attendee-program="annual_m_pick">
   <main class="page-shell">
     <header class="topbar">
@@ -26,7 +26,6 @@
         <div class="annual-mark" aria-hidden="true"><span>2026</span><strong>ANNUAL<br>M PICK</strong></div>
         <div class="hero-copy">
           <h1 id="heroTitle">ANNUAL M PICK<br><em>방청권 당첨 확인</em></h1>
-          <p id="annualEvent" class="annual-event">2026 MBC 가요대제전 · 12.31 · 일산 MBC · 입장 시각 추후 안내</p>
           <p id="heroDesc">Muniverse에서 방청 당첨 여부를 확인하고<br>방청자 정보를 등록해주세요.</p>
           <div class="stepper" aria-label="진행 단계"><span class="step active" data-step="1"><b>1</b><i id="stepLabel1">확인</i></span><span class="dash" aria-hidden="true"></span><span class="step" data-step="2"><b>2</b><i id="stepLabel2">정보입력</i></span><span class="dash" aria-hidden="true"></span><span class="step" data-step="3"><b>3</b><i id="stepLabel3">완료</i></span></div>
         </div>
@@ -59,6 +58,7 @@
     </section>
     <section class="panel info-panel hidden" id="step2">
       <div class="section-heading"><span class="number-badge purple">STEP 02</span><div><h2 id="infoTitle">방청자 정보 입력</h2><p id="infoDesc">행사 당일 본인 확인과 방청 안내에 사용할 정보를 입력합니다.</p></div></div>
+      <div class="annual-winner-notice" role="note"><strong data-annual-notice-title>당첨자 방청 안내</strong><p data-annual-event>2026 MBC 가요대제전 · 12.31 · 일산 MBC · 입장 시각 추후 안내</p></div>
       <div class="event-date-card hidden"><span id="eventDateLabel">방청일</span><strong id="eventDate">-</strong></div>
       <div class="form-grid">
         <div class="field"><label for="name" id="nameLabel">이름</label><input id="name" maxlength="100" autocomplete="name"></div>
@@ -76,12 +76,13 @@
     <section class="panel done-panel hidden" id="done" aria-live="polite">
       <div class="section-heading"><span class="number-badge mint">STEP 03</span><div><h2 id="doneTitle">등록 완료</h2><p id="doneDesc">방청자 정보가 정상적으로 등록되었습니다.</p></div></div>
       <div class="done-content"><div class="success-icon" aria-hidden="true">✓</div><div><strong id="doneMain">방청자 정보가 정상적으로 등록되었습니다.</strong><p id="doneSub">입장 안내는 문자로 별도 안내됩니다. 한국 번호가 없는 경우 X DM으로 안내됩니다.</p><p class="done-date hidden"><span id="doneEventLabel">대상 녹화일</span> <b id="doneEventDate">-</b></p></div></div>
+      <div class="annual-winner-notice" role="note"><strong data-annual-notice-title>당첨자 방청 안내</strong><p data-annual-event>2026 MBC 가요대제전 · 12.31 · 일산 MBC · 입장 시각 추후 안내</p></div>
     </section>
-    <section class="panel hidden already-panel" id="already" aria-live="polite"><strong id="alreadyMessage">이미 방청자 정보 등록이 완료되었습니다.</strong><p id="alreadyReserveNote" class="hidden"></p><p id="alreadyHelp">등록 정보 수정이 필요한 경우 support@muniverse.io로 문의해 주세요.</p></section>
+    <section class="panel hidden already-panel" id="already" aria-live="polite"><strong id="alreadyMessage">이미 방청자 정보 등록이 완료되었습니다.</strong><p id="alreadyReserveNote" class="hidden"></p><p id="alreadyHelp">등록 정보 수정이 필요한 경우 support@muniverse.io로 문의해 주세요.</p><div class="annual-winner-notice" role="note"><strong data-annual-notice-title>당첨자 방청 안내</strong><p data-annual-event>2026 MBC 가요대제전 · 12.31 · 일산 MBC · 입장 시각 추후 안내</p></div></section>
     <footer><a href="mailto:support@muniverse.io">support@muniverse.io</a><small>© Muniverse. All rights reserved.</small></footer>
   </main>
   <script src="../i18n.js?v=20261116-guide" defer></script>
-  <script src="./annual-copy.js?v=1" defer></script>
+  <script src="./annual-copy.js?v=2" defer></script>
   <script src="../availability.js?v=20261218-annual-m-pick" defer></script>
   <script src="../app.js?v=20261218-annual-m-pick" defer></script>
   <script src="../phone.js" defer></script>
