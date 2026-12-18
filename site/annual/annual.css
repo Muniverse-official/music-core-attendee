@@ -85,8 +85,8 @@ html:has(> body[data-attendee-program="annual_m_pick"]) {
   z-index: 1;
   inset: 0;
   display: flex;
-  justify-content: flex-end;
-  padding: 0 10% 8%;
+  justify-content: center;
+  padding: 6% 10% 0;
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] .hero #heroTitle {
   color: #edf3ff;
