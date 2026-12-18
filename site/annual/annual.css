@@ -1,0 +1,95 @@
+html:has(> body[data-attendee-program="annual_m_pick"]) {
+  background: #070a13;
+  color-scheme: dark;
+}
+
+.attendance-compact[data-attendee-program="annual_m_pick"] {
+  --page: #070a13;
+  --surface: #111827;
+  --field: #0a1020;
+  --outline: #374054;
+  --support: #b9c0d1;
+  --accent: #f4d28d;
+  --action: #e8bd69;
+  background: radial-gradient(ellipse 600px 350px at 50% -100px, #45351d, transparent), var(--page);
+}
+
+.attendance-compact[data-attendee-program="annual_m_pick"] .hero {
+  min-height: 252px;
+  padding: 30px 22px;
+  border-color: #a47d3d;
+  background: linear-gradient(120deg, #0a1021, #152139 50%, #0a1021);
+}
+
+.attendance-compact[data-attendee-program="annual_m_pick"] .hero::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  z-index: -1;
+  background: url('./assets/annual-m-pick-prelim.jpg') center 43% / cover no-repeat;
+  filter: blur(15px);
+  opacity: .34;
+}
+
+.attendance-compact[data-attendee-program="annual_m_pick"] .hero::after {
+  background: linear-gradient(90deg, transparent, #caa86634 50%, transparent),
+    radial-gradient(circle, #f6dda3a0 1px, transparent 1.5px) 0 0 / 24px 23px;
+  mask-image: none;
+  opacity: .65;
+}
+
+.attendance-compact[data-attendee-program="annual_m_pick"] .hero-inner { gap: 14px; }
+.attendance-compact[data-attendee-program="annual_m_pick"] .annual-mark {
+  display: grid;
+  gap: 2px;
+  place-items: center;
+  width: max-content;
+  padding: 5px 18px 7px;
+  color: #f7db9f;
+  text-shadow: 0 1px 0 #6d4b1e, 0 3px 13px #000;
+  border-bottom: 1px solid #b48643;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .annual-mark span {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .22em;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .annual-mark strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(24px, 7vw, 36px);
+  font-weight: 800;
+  line-height: .88;
+  letter-spacing: .025em;
+  text-align: center;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .hero #heroTitle {
+  font-size: clamp(20px, 5vw, 27px);
+  line-height: 1.32;
+  letter-spacing: -.025em;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .hero #heroTitle em {
+  color: #f6d99e;
+  font-size: .92em;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .hero .annual-event {
+  display: block;
+  margin: 8px 0 0;
+  color: #f2dfbb;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] :is(.panel, #closedCard.closed-card) {
+  border-color: #3a4253;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] :is(.primary, .pixel-button) {
+  color: #1b1a19;
+}
+
+@media (max-width: 620px) {
+  .attendance-compact[data-attendee-program="annual_m_pick"] .hero {
+    min-height: 216px;
+    padding: 25px 14px;
+  }
+}

@@ -2,7 +2,10 @@
   'use strict';
   if (!window.MC_COPY) await import('./i18n.js');
 
-  const API = 'https://tcxugltvmatbgsmcepso.supabase.co/functions/v1/music-core-attendee';
+  const annual = document.body.dataset.attendeeProgram === 'annual_m_pick';
+  const API = annual
+    ? 'https://kkaoerbblpuszptiibvo.supabase.co/functions/v1/attendee-public?program=annual_m_pick'
+    : 'https://tcxugltvmatbgsmcepso.supabase.co/functions/v1/music-core-attendee';
   const $ = (id) => document.getElementById(id);
   const state = { selectionType: 'primary', token: '', accountEmail: '', nickname: '', eventDate: '', eventDateTba: false, busy: false };
   const previewStep = new URLSearchParams(location.search).get('preview');
@@ -173,7 +176,7 @@
     const delay=Math.min(8000,Math.max(0,Number(window.AttendeeAvailability?.burstDelay?.(action)||0)));
     if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
     const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 20000);
-    try { const response = await fetch(`${API}?action=${encodeURIComponent(action)}`, { method:'POST', headers:{'content-type':'application/json','x-music-core-request':'1','x-request-id':crypto.randomUUID()}, body:JSON.stringify(payload), cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal }); let data={}; try{data=await response.json();}catch{} return {response,data}; }
+    try { const response = await fetch(`${API}${annual?'&':'?'}action=${encodeURIComponent(action)}`, { method:'POST', headers:{'content-type':'application/json',[annual?'x-annual-m-pick-request':'x-music-core-request']:'1','x-request-id':crypto.randomUUID()}, body:JSON.stringify(payload), cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal }); let data={}; try{data=await response.json();}catch{} return {response,data}; }
     finally { clearTimeout(timeout); }
   }
   function errorText(code) { if (code==='NOT_OPEN'||code==='CLOSED') return windowText(code); if (code==='WINNER_PARTIAL_MISMATCH') return partialMismatchText(); if (code==='WINNER_NOT_LISTED'||code==='WINNER_MISMATCH'||code==='IDENTITY_MISMATCH') return notListedText(); if (code==='RATE_LIMITED'||code==='TOO_MANY_ATTEMPTS') return t('rate'); if (code==='CONSENT_REQUIRED') return t('consentNeeded'); if (['SESSION_INVALID','SESSION_EXPIRED','INVALID_SESSION'].includes(code)) return t('session'); if (code==='UNDER_15') return t('under15'); return t('network'); }

@@ -85,7 +85,7 @@ try {
   let handler;
   const requests = [];
   const source = (await readFile(new URL('../supabase/functions/attendee-admin/index.ts', import.meta.url), 'utf8'))
-    .replace("import { revealRows } from '../_shared/privacy.ts';\n", '');
+    .replace(/^import \{ revealRows \} from '\.\.\/_shared\/privacy\.ts';\r?\n/m, '');
   vm.runInNewContext(stripTypeScriptTypes(source, { mode: 'transform' }), {
     Deno: { env: { get: key => key === 'SUPABASE_URL' ? 'https://mock.invalid' : 'test-key' }, serve: fn => { handler = fn; } },
     revealRows: async value => value,
@@ -119,8 +119,9 @@ try {
   const payload = await response.json();
   assert.deepEqual(payload.music_core.winners.map(w => w.id), [primary]);
   assert.deepEqual(payload.fans_pick.winners, []);
+  assert.deepEqual(payload.annual_m_pick.winners, []);
   assert.equal(payload.music_core.loaded_round_id, m);
-  assert.equal(requests.filter(r => r.path.endsWith('/rpc/attendee_round_data_scoped')).length, 2);
+  assert.equal(requests.filter(r => r.path.endsWith('/rpc/attendee_round_data_scoped')).length, 3);
   assert.equal(requests.some(r => r.path.endsWith('/rpc/attendee_round_data')), false);
   assert.equal(requests.some(r => r.path.endsWith('/rpc/attendee_delivery_console')), false);
   console.log('PASS scoped edge: authenticated request loads one round without legacy full-data RPC');

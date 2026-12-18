@@ -86,6 +86,7 @@
       const url = new URL(rawUrl, window.location.href);
       if (url.pathname.endsWith('/functions/v1/music-core-attendee-register')) return true;
       if (url.pathname.endsWith('/functions/v1/music-core-attendee-register-v2')) return true;
+      if (url.pathname.endsWith('/functions/v1/attendee-public') && url.searchParams.get('program') === 'annual_m_pick' && url.searchParams.get('action') === 'submit') return true;
       return url.pathname.endsWith('/functions/v1/music-core-attendee') && url.searchParams.get('action') === 'submit';
     } catch {
       return false;

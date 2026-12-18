@@ -8,8 +8,8 @@ async function db(path:string,init:RequestInit={}){
 const rpc=(name:string,body:O)=>db('rpc/'+name,{method:'POST',body:JSON.stringify(body)});
 async function secret(){const rows=await db('attendee_internal_secrets?name=eq.config_sync&select=secret&limit=1');return rows?.[0]?.secret||'';}
 function eq(a:string,b:string){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0;}
-async function sync(program:string){
- const c=await rpc('attendee_round_public_context',{p_program:program});if(!c?.round_id)throw new Error('NO_PUBLIC');
+async function sync(program:string,optional=false){
+ const c=await rpc('attendee_round_public_context',{p_program:program});if(!c?.round_id){if(optional)return{program,skipped:true};throw new Error('NO_PUBLIC')}
  const body={ok:true,program,roundId:c.round_id,roundTitle:c.round_title,configVersion:Number(c.version||1),openAt:c.registration_open_at,closeAt:c.registration_close_at,testMode:c.test_mode==='true',paused:c.registration_paused==='true',showEventDate:c.show_event_date==='true',eventDate:c.show_event_date==='true'&&c.event_date_tba!=='true'?c.event_date:null,eventDateTba:c.event_date_tba==='true',revision:REV,publishedAt:new Date().toISOString()};
  const{base,key}=env();
  // Raw Storage HTTP needs a full directive, not the SDK's seconds string.
@@ -20,7 +20,7 @@ async function sync(program:string){
 Deno.serve(async r=>{
  try{
   const expected=await secret();if(r.method!=='POST'||!expected||!eq(expected,r.headers.get('x-sync-secret')||''))return new Response('forbidden',{status:403});
-  const[music_core,fans_pick]=await Promise.all([sync('music_core'),sync('fans_pick')]);
-  return new Response(JSON.stringify({ok:true,music_core,fans_pick,revision:REV}),{headers:{'content-type':'application/json','cache-control':'no-store'}});
+  const[music_core,fans_pick,annual_m_pick]=await Promise.all([sync('music_core'),sync('fans_pick'),sync('annual_m_pick',true)]);
+  return new Response(JSON.stringify({ok:true,music_core,fans_pick,annual_m_pick,revision:REV}),{headers:{'content-type':'application/json','cache-control':'no-store'}});
  }catch{return new Response(JSON.stringify({ok:false,error:'sync_failed',revision:REV}),{status:500,headers:{'content-type':'application/json','cache-control':'no-store'}});}
 });
