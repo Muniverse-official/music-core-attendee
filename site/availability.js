@@ -11,11 +11,15 @@ ja:{loading:['確認中です。','しばらくお待ちください。'],before
 'zh-TW':{loading:['確認中','請稍候。'],before:['觀眾中獎確認尚未開始。','請於中獎公告開始後再次確認。'],closed:['觀眾中獎公告已結束。',p==='fans_pick'?'敬請期待下一次 FANS PICK！':p==='annual_m_pick'?'敬請期待 ANNUAL M PICK 的後續消息。':'敬請期待下一次《Show! 音樂中心》觀眾中獎公告。'],paused:['觀眾中獎確認暫時停止。','請稍後再次確認。'],error:p==='annual_m_pick'?['觀眾中獎公告準備中。','請於公告開始後再查看。']:['目前無法開啟此頁面。','請稍後再試。'],tba:'觀眾活動日期將另行通知。',date:'觀眾活動日期',hero:'觀眾中獎確認'},
 'zh-CN':{loading:['确认中','请稍候。'],before:['观众中奖确认尚未开始。','请于中奖公告开始后再次确认。'],closed:['观众中奖公告已结束。',p==='fans_pick'?'敬请期待下一次 FANS PICK！':p==='annual_m_pick'?'敬请期待 ANNUAL M PICK 的后续消息。':'敬请期待下一次《Show! 音乐中心》观众中奖公告。'],paused:['观众中奖确认暂时停止。','请稍后再次确认。'],error:p==='annual_m_pick'?['观众中奖公告准备中。','请于公告开始后再查看。']:['目前无法打开此页面。','请稍后重试。'],tba:'观众活动日期将另行通知。',date:'观众活动日期',hero:'观众中奖确认'}
 };
+if(p==='annual_m_pick'){
+  const unavailable={ko:['지금은 페이지를 확인할 수 없습니다.','잠시 후 다시 시도해 주세요.'],en:['This page is temporarily unavailable.','Please try again shortly.'],ja:['現在ページを表示できません。','しばらくしてから再度お試しください。'],'zh-TW':['目前無法開啟此頁面。','請稍後再試。'],'zh-CN':['目前无法打开此页面。','请稍后重试。']};
+  for(const [language,message] of Object.entries(unavailable)){words[language].draft=words[language].error;words[language].error=message}
+}
 const REVISION='20260908-qa-v9';
 const POLL_MS=60000, JITTER_MS=6000, MAX_CONFIG_AGE_MS=90000;
 const MIN_REFRESH_MS=54000, MAX_RETRY_MS=300000;
 const MAX_PUBLISHED_AGE_MS=180000,CLOCK_REFRESH_MS=300000;
-let cfg=null,clockBase=NaN,clockAt=-Infinity,loadedAt=0,failed=false,loading=false,previous='LOADING';
+let cfg=null,clockBase=NaN,clockAt=-Infinity,loadedAt=0,failed=false,unpublished=false,loading=false,previous='LOADING';
 let timer=null,wakeTimer=null,nextDue=0,lastAttempt=-Infinity,failures=0,suspended=false;
 const mono=()=>performance.now();
 const lang=()=>words[$('lang')?.value]?$('lang').value:'ko',copy=()=>words[lang()];
@@ -27,7 +31,7 @@ async function syncClock(){
   clockBase=server+(received-started)/2;clockAt=received;
 }
 function state(){
-  if(!cfg)return failed?'UNAVAILABLE':'LOADING';
+  if(!cfg)return unpublished?'UNPUBLISHED':failed?'UNAVAILABLE':'LOADING';
   if(mono()-loadedAt>MAX_CONFIG_AGE_MS)return'UNAVAILABLE';
   const n=nowMs(),o=Date.parse(cfg.openAt),c=Date.parse(cfg.closeAt);
   const published=Date.parse(cfg.publishedAt);
@@ -63,7 +67,7 @@ function render(){
   document.body.dataset.registrationClosed=open?'false':'true';
   const panel=$('closedCard');if(panel)panel.hidden=open;
   if(!open){
-    const key=s==='NOT_OPEN'?'before':s==='CLOSED'?'closed':s==='PAUSED'?'paused':s==='LOADING'?'loading':'error';
+    const key=s==='NOT_OPEN'?'before':s==='CLOSED'?'closed':s==='PAUSED'?'paused':s==='LOADING'?'loading':s==='UNPUBLISHED'?'draft':'error';
     $('closedTitle').textContent=copy()[key][0];$('closedDesc').textContent=copy()[key][1];
     if(p==='fans_pick'&&$('heroTitle'))$('heroTitle').textContent=copy().hero;
     ['verifyBtn','submitBtn'].forEach(id=>{if($(id))$(id).disabled=true});
@@ -93,12 +97,15 @@ async function refresh(){
   clearTimeout(timer);timer=null;clearTimeout(wakeTimer);wakeTimer=null;
   loading=true;lastAttempt=mono();const started=lastAttempt;
   try{
-    const r=await fetch(CDN,{credentials:'omit',signal:AbortSignal.timeout(5000)}),j=await r.json(),received=mono();
+    const r=await fetch(CDN,{credentials:'omit',signal:AbortSignal.timeout(5000)});
+    if(p==='annual_m_pick'&&r.status===404){cfg=null;unpublished=true;throw new Error('UNPUBLISHED')}
+    const j=await r.json(),received=mono();
+    if(p==='annual_m_pick'&&r.status===400&&j?.code==='NoSuchKey'){cfg=null;unpublished=true;throw new Error('UNPUBLISHED')}
     if(!r.ok||!valid(j))throw new Error('CDN_CONFIG');
     await syncClock();
-    cfg=j;loadedAt=received;failures=0;failed=false;
-  }catch{failed=true;failures=Math.min(failures+1,8)}
-  finally{loading=false;render();arm(pollDelay())}
+    cfg=j;loadedAt=received;failures=0;failed=false;unpublished=false;
+  }catch(error){if(error?.message!=='UNPUBLISHED')unpublished=false;failed=true;failures=Math.min(failures+1,8)}
+  finally{loading=false;render();window.dispatchEvent(new Event('attendee-availability-refreshed'));arm(pollDelay())}
 }
 function wake(){
   render();if(!active()||loading)return;
@@ -114,6 +121,6 @@ window.addEventListener('pagehide',()=>{suspended=true;clearTimeout(timer);timer
 window.addEventListener('pageshow',()=>{suspended=false;wake()});
 window.addEventListener('offline',()=>{clearTimeout(timer);timer=null});
 window.addEventListener('online',wake);window.addEventListener('focus',wake);
-Object.defineProperty(window,'AttendeeAvailability',{value:Object.freeze({refresh,state,burstDelay,now:nowMs,revision:REVISION}),writable:false});
+Object.defineProperty(window,'AttendeeAvailability',{value:Object.freeze({refresh,state,burstDelay,now:nowMs,schedule:()=>cfg?{openAt:cfg.openAt,closeAt:cfg.closeAt}:null,revision:REVISION}),writable:false});
 render();arm(Math.random()*1500);setInterval(()=>{if(!document.hidden&&!suspended)render()},1000);
 })();

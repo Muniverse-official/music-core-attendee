@@ -4,65 +4,188 @@
     ko: {
       heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>방청권 당첨 확인',
       heroDesc: '뮤니버스 계정으로 당첨 여부를 확인하고 방청자 정보를 등록해 주세요.',
-      winnerNoticeTitle: '당첨자 방청 안내',
-      eventLine: '2026 MBC 가요대제전 · 12.31 · 일산 MBC · 입장 시각 추후 안내',
+      steps: ['결과 확인', '정보 입력', '완료'],
+      verifyTitle: '내 당첨 결과 확인',
+      verifyDesc: 'ANNUAL M PICK 예선 투표에 참여한 뮤니버스 계정의 가입 이메일과 닉네임을 입력해 주세요.',
+      verifyBtn: '결과 확인하기',
+      accountHelpTitle: '가입 이메일·닉네임 확인 방법',
+      winnerNoticeTitle: '방청 정보',
+      eventLine: '2026 MBC 가요대제전 · 12.31 · 일산 MBC 드림센터 공개홀 · 입장 시각 추후 안내',
+      resultKicker: '당첨',
+      resultTitle: '방청권 당첨을 축하합니다.',
+      resultDesc: '안내 내용을 확인하고 방청자 정보를 등록해 주세요.',
+      venueLabel: '장소',
+      venue: '일산 MBC 드림센터 공개홀',
+      entryLabel: '입장 시각',
+      entry: '추후 개별 안내',
+      startLabel: '당첨 결과 발표',
+      deadlineLabel: '정보 입력 마감',
+      identityTitle: '본인 확인 정보',
+      contactTitle: '방청 안내 연락처',
+      progressLabel: '진행 단계',
       infoDesc: '행사 당일 본인 확인과 방청 안내에 사용할 정보를 입력합니다.',
       eventDate: '방청일',
       doneSub: '입장 시각 등 세부 안내는 추후 등록하신 연락처로 안내됩니다.',
-      notice: '<strong>만 15세 이상</strong>만 참여할 수 있습니다. 행사 당일 유효한 사진 신분증 지참이 필수이며, 방청권 양도·판매·명의 변경은 불가합니다.',
+      notice: '<strong>방청 전 확인해 주세요</strong><ul><li>방청일 기준 만 15세 이상만 입장할 수 있습니다.</li><li>추후 전달되는 입장 안내와 생년월일을 확인할 수 있는 본인 사진 신분증을 지참해 주세요.</li><li>방청권 양도·판매·명의 변경과 현장 사진·영상 촬영은 불가합니다.</li></ul>',
       under15: '방청일 기준 만 15세 이상만 참여할 수 있습니다.'
     },
     en: {
       heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>Audience Ticket Results',
       heroDesc: 'Check your result with your Muniverse account and register your attendee information.',
-      winnerNoticeTitle: 'Winner attendance details',
-      eventLine: '2026 MBC Gayo Daejejeon · 31 Dec · MBC Ilsan · Entry time to be announced',
+      steps: ['Check result', 'Your details', 'Complete'],
+      verifyTitle: 'Check your result',
+      verifyDesc: 'Enter the email and nickname of the Muniverse account used for the ANNUAL M PICK preliminary vote.',
+      verifyBtn: 'Check result',
+      accountHelpTitle: 'Where to find your email and nickname',
+      winnerNoticeTitle: 'Attendance details',
+      eventLine: '2026 MBC Gayo Daejejeon · 31 Dec · MBC Dream Center, Ilsan · Entry time to be announced',
+      resultKicker: 'Winner',
+      resultTitle: 'You won an audience ticket.',
+      resultDesc: 'Read the details and register your attendee information.',
+      venueLabel: 'Venue',
+      venue: 'MBC Dream Center Public Hall, Ilsan',
+      entryLabel: 'Entry time',
+      entry: 'To be announced individually',
+      startLabel: 'Results open',
+      deadlineLabel: 'Registration closes',
+      identityTitle: 'Identity details',
+      contactTitle: 'Contact for attendance notices',
+      progressLabel: 'Progress',
+      infoDesc: 'Enter the information used for identity verification and attendance notices.',
       eventDate: 'Attendance date',
       doneSub: 'Entry time and other details will be sent later to the contact details you registered.',
-      notice: 'Only participants aged <strong>15 or older</strong> may attend. Bring a valid photo ID on the event day. Transfer, resale, or name changes are not allowed.',
+      notice: '<strong>Before you attend</strong><ul><li>You must be at least 15 on the attendance date.</li><li>Bring your entry notice and your own photo ID showing your date of birth.</li><li>Ticket transfer, resale, name changes, and photo or video recording are not allowed.</li></ul>',
       under15: 'You must be at least 15 on the attendance date.'
     },
     ja: {
       heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>観覧当選確認',
       heroDesc: 'Muniverseアカウントで当選結果を確認し、観覧者情報をご登録ください。',
-      winnerNoticeTitle: '当選者向け観覧案内',
-      eventLine: '2026 MBC歌謡大祭典 · 12.31 · MBC一山 · 入場時間は後日案内',
+      steps: ['結果確認', '情報入力', '完了'],
+      verifyTitle: '当選結果を確認',
+      verifyDesc: 'ANNUAL M PICK予選投票に使用したMuniverseアカウントの登録メールアドレスとニックネームを入力してください。',
+      verifyBtn: '結果を確認',
+      accountHelpTitle: 'メールアドレス・ニックネームの確認方法',
+      winnerNoticeTitle: '観覧案内',
+      eventLine: '2026 MBC歌謡大祭典 · 12.31 · 一山MBCドリームセンター公開ホール · 入場時間は後日案内',
+      resultKicker: '当選',
+      resultTitle: '観覧チケットの当選おめでとうございます。',
+      resultDesc: '案内をご確認のうえ、観覧者情報をご登録ください。',
+      venueLabel: '会場',
+      venue: '一山MBCドリームセンター公開ホール',
+      entryLabel: '入場時間',
+      entry: '後日個別に案内',
+      startLabel: '当選発表',
+      deadlineLabel: '情報登録期限',
+      identityTitle: '本人確認情報',
+      contactTitle: '観覧案内の連絡先',
+      progressLabel: '進行状況',
       infoDesc: 'イベント当日の本人確認と観覧案内に使用する情報を入力してください。',
       eventDate: '観覧日',
       doneSub: '入場時間などの詳細は、登録した連絡先へ後日ご案内します。',
-      notice: 'イベント日時点で<strong>満15歳以上</strong>の方のみ参加できます。当日は顔写真付きの有効な身分証明書が必要です。観覧権の譲渡・販売・名義変更はできません。',
+      notice: '<strong>観覧前にご確認ください</strong><ul><li>観覧日時点で満15歳以上の方のみ入場できます。</li><li>後日届く入場案内と生年月日を確認できる本人の顔写真付き身分証明書をお持ちください。</li><li>観覧券の譲渡・販売・名義変更および会場での写真・動画撮影は禁止です。</li></ul>',
       under15: '観覧日時点で満15歳以上の方のみ参加できます。'
     },
     'zh-TW': {
       heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>觀眾中獎確認',
       heroDesc: '請使用 Muniverse 帳號確認結果並登記觀眾資料。',
-      winnerNoticeTitle: '中獎者觀覽資訊',
-      eventLine: '2026 MBC 歌謠大祭典 · 12.31 · MBC 一山 · 入場時間另行通知',
+      steps: ['確認結果', '填寫資料', '完成'],
+      verifyTitle: '確認中獎結果',
+      verifyDesc: '請輸入參與 ANNUAL M PICK 預選投票時使用的 Muniverse 帳號註冊信箱與暱稱。',
+      verifyBtn: '確認結果',
+      accountHelpTitle: '如何查看信箱與暱稱',
+      winnerNoticeTitle: '觀覽資訊',
+      eventLine: '2026 MBC 歌謠大祭典 · 12.31 · 一山 MBC Dream Center 公開廳 · 入場時間另行通知',
+      resultKicker: '中獎',
+      resultTitle: '恭喜獲得觀眾票券。',
+      resultDesc: '請先閱讀資訊，再登記觀眾資料。',
+      venueLabel: '地點',
+      venue: '一山 MBC Dream Center 公開廳',
+      entryLabel: '入場時間',
+      entry: '稍後個別通知',
+      startLabel: '中獎結果公告',
+      deadlineLabel: '資料登記截止',
+      identityTitle: '身分確認資料',
+      contactTitle: '接收觀覽通知的聯絡方式',
+      progressLabel: '進度',
       infoDesc: '請填寫活動當日本人確認與觀眾通知所需資料。',
       eventDate: '觀眾活動日期',
       doneSub: '入場時間等詳情將於日後通知您登記的聯絡方式。',
-      notice: '僅限活動日已滿<strong>15歲</strong>者參加。當日須攜帶有效附照片身分證件，不得轉讓、販售或變更觀眾資格姓名。',
+      notice: '<strong>入場前請確認</strong><ul><li>活動日須年滿15歲方可入場。</li><li>請攜帶之後收到的入場通知及可核對出生日期的本人附照片身分證件。</li><li>票券不得轉讓、販售或更名，現場亦禁止拍照及錄影。</li></ul>',
       under15: '活動日須年滿15歲。'
     },
     'zh-CN': {
       heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>观众中奖确认',
       heroDesc: '请使用 Muniverse 账号确认结果并登记观众信息。',
-      winnerNoticeTitle: '中奖者观览信息',
-      eventLine: '2026 MBC 歌谣大祭典 · 12.31 · MBC 一山 · 入场时间另行通知',
+      steps: ['确认结果', '填写信息', '完成'],
+      verifyTitle: '确认中奖结果',
+      verifyDesc: '请输入参与 ANNUAL M PICK 预选投票时使用的 Muniverse 账号注册邮箱和昵称。',
+      verifyBtn: '确认结果',
+      accountHelpTitle: '如何查看邮箱和昵称',
+      winnerNoticeTitle: '观众入场信息',
+      eventLine: '2026 MBC 歌谣大祭典 · 12.31 · 一山 MBC Dream Center 公开厅 · 入场时间另行通知',
+      resultKicker: '中奖',
+      resultTitle: '恭喜获得观众票券。',
+      resultDesc: '请先阅读信息，再登记观众资料。',
+      venueLabel: '地点',
+      venue: '一山 MBC Dream Center 公开厅',
+      entryLabel: '入场时间',
+      entry: '稍后单独通知',
+      startLabel: '中奖结果公布',
+      deadlineLabel: '信息登记截止',
+      identityTitle: '身份核验信息',
+      contactTitle: '接收观众通知的联系方式',
+      progressLabel: '进度',
       infoDesc: '请填写活动当天身份核验及观众通知所需信息。',
       eventDate: '观众活动日期',
       doneSub: '入场时间等详情将于日后通过登记的联系方式通知。',
-      notice: '仅限活动日年满<strong>15周岁</strong>者参加。当天须携带附照片的有效身份证件，不得转让、出售或更改观众资格姓名。',
+      notice: '<strong>入场前请确认</strong><ul><li>活动日须年满15周岁方可入场。</li><li>请携带之后收到的入场通知及可核对出生日期的本人附照片身份证件。</li><li>票券不得转让、出售或更名，现场也禁止拍照及录像。</li></ul>',
       under15: '活动日须年满15周岁。'
     }
   };
   for (const [lang, values] of Object.entries(copy)) Object.assign(window.MC_COPY[lang], values);
   const language = document.getElementById('lang');
+  const values = () => copy[language?.value] || copy.ko;
+  const setAll = (selector, value) => document.querySelectorAll(selector).forEach(node => { node.textContent = value; });
+  const formatKst = date => new Intl.DateTimeFormat(language?.value || 'ko', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date);
+  const applySchedule = () => {
+    const node = document.getElementById('closedSchedule');
+    if (!node) return;
+    const openAt = window.AttendeeAvailability?.schedule?.()?.openAt;
+    const date = openAt && new Date(openAt);
+    if (window.AttendeeAvailability?.state?.() !== 'NOT_OPEN' || !(date instanceof Date) || !Number.isFinite(date.getTime())) { node.hidden = true; return; }
+    node.textContent = `${values().startLabel} · ${formatKst(date)} KST`;
+    node.hidden = false;
+  };
+  const applyDeadline = () => {
+    const node = document.getElementById('annualDeadline');
+    if (!node) return;
+    const closeAt = window.AttendeeAvailability?.schedule?.()?.closeAt;
+    const date = closeAt && new Date(closeAt);
+    if (window.AttendeeAvailability?.state?.() !== 'OPEN' || !(date instanceof Date) || !Number.isFinite(date.getTime())) { node.hidden = true; return; }
+    node.textContent = `${values().deadlineLabel} · ${formatKst(date)} KST`;
+    node.hidden = false;
+  };
   const applyNotice = () => {
-    const values = copy[language?.value] || copy.ko;
-    document.querySelectorAll('[data-annual-event]').forEach(node => { node.textContent = values.eventLine; });
-    document.querySelectorAll('[data-annual-notice-title]').forEach(node => { node.textContent = values.winnerNoticeTitle; });
+    const v = values();
+    for (const [selector, value] of [
+      ['[data-annual-event]', v.eventLine],
+      ['[data-annual-notice-title]', v.winnerNoticeTitle],
+      ['[data-annual-result-kicker]', v.resultKicker],
+      ['[data-annual-result-title]', v.resultTitle],
+      ['[data-annual-result-desc]', v.resultDesc],
+      ['[data-annual-venue-label]', v.venueLabel],
+      ['[data-annual-venue]', v.venue],
+      ['[data-annual-entry-label]', v.entryLabel],
+      ['[data-annual-entry]', v.entry],
+      ['[data-annual-identity-title]', v.identityTitle],
+      ['[data-annual-contact-title]', v.contactTitle]
+    ]) setAll(selector, value);
+    document.querySelector('.annual-stepper')?.setAttribute('aria-label', v.progressLabel);
+    applySchedule();
+    applyDeadline();
   };
   language?.addEventListener('change', applyNotice);
+  window.addEventListener('attendee-availability-refreshed', applySchedule);
+  window.addEventListener('attendee-availability-refreshed', applyDeadline);
   applyNotice();
 })();

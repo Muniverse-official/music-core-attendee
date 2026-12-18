@@ -156,7 +156,7 @@
     applyLanguage();
   }
 
-  function setStep(number) { document.querySelectorAll('.step').forEach((element) => element.classList.toggle('active', Number(element.dataset.step) === number)); }
+  function setStep(number) { document.querySelectorAll('.step').forEach((element) => { const active = Number(element.dataset.step) === number; element.classList.toggle('active', active); if (active) element.setAttribute('aria-current', 'step'); else element.removeAttribute('aria-current'); }); }
   function applyLanguage() {
     document.documentElement.lang = lang(); setText('heroTitle', t('heroTitle'), true); setText('heroDesc', t('heroDesc'));
     t('steps').forEach((label, index) => setText(`stepLabel${index + 1}`, label)); setText('verifyTitle', t('verifyTitle')); setText('verifyDesc', t('verifyDesc'));
@@ -186,17 +186,25 @@
     message.replaceChildren();
     const firstLine = document.createElement('span');
     firstLine.textContent = errorText(code);
-    message.appendChild(firstLine);
-    if (['WINNER_NOT_LISTED','WINNER_MISMATCH','IDENTITY_MISMATCH'].includes(code)) {
-      message.appendChild(document.createElement('br'));
+    const notSelected = ['WINNER_NOT_LISTED','WINNER_MISMATCH','IDENTITY_MISMATCH'].includes(code);
+    if (annual && notSelected) {
       const result = document.createElement('strong');
       result.textContent = notSelectedText();
       message.appendChild(result);
+      message.appendChild(firstLine);
+    } else {
+      message.appendChild(firstLine);
+      if (notSelected) {
+        message.appendChild(document.createElement('br'));
+        const result = document.createElement('strong');
+        result.textContent = notSelectedText();
+        message.appendChild(result);
+      }
     }
   }
   function reauthenticate(){const consent=$('consent');if(consent)consent.checked=false;$('reserve')?.classList.add('hidden');state.token='';state.reauthPending=true;document.body.classList.remove('already-state');$('step2')?.classList.add('hidden');$('step1')?.classList.remove('hidden');setText('verifyMessage',t('session'));$('step1')?.scrollIntoView({behavior:'smooth',block:'start'});verifyReady();}
   function showStep2() { $('reserve')?.classList.toggle('hidden',!isReserve());reserveLanguage();document.body.classList.remove('already-state'); $('step1')?.classList.add('hidden'); $('step2')?.classList.remove('hidden'); $('done')?.classList.add('hidden'); $('already')?.classList.add('hidden'); setStep(2); (isReserve()?$('reserve'):$('step2'))?.scrollIntoView({behavior:'smooth',block:'start'}); }
-  function showDone(already=false,eventDate='') { $('reserve')?.classList.add('hidden'); $('step1')?.classList.add('hidden'); $('step2')?.classList.add('hidden'); $('done')?.classList.toggle('hidden',already); $('already')?.classList.toggle('hidden',!already); document.body.classList.toggle('already-state',already); if(already){setText('alreadyMessage',t('already'));reserveLanguage();$('already')?.scrollIntoView({behavior:'smooth',block:'center'});return;} setStep(3); setText('doneTitle',t('doneTitle'));setText('doneDesc',t('doneDesc'));setText('doneMain',t('doneMain'));setText('doneSub',t('doneSub'));setText('doneEventDate',state.eventDateTba?tbaText():(eventDate||state.eventDate||'-'));reserveLanguage();$('done')?.scrollIntoView({behavior:'smooth',block:'center'}); }
+  function showDone(already=false,eventDate='') { $('reserve')?.classList.add('hidden'); $('step1')?.classList.add('hidden'); $('step2')?.classList.add('hidden'); $('done')?.classList.toggle('hidden',already); $('already')?.classList.toggle('hidden',!already); document.body.classList.toggle('already-state',already); if(already){if(annual)setStep(3);setText('alreadyMessage',t('already'));reserveLanguage();$('already')?.scrollIntoView({behavior:'smooth',block:'center'});return;} setStep(3); setText('doneTitle',t('doneTitle'));setText('doneDesc',t('doneDesc'));setText('doneMain',t('doneMain'));setText('doneSub',t('doneSub'));setText('doneEventDate',state.eventDateTba?tbaText():(eventDate||state.eventDate||'-'));reserveLanguage();$('done')?.scrollIntoView({behavior:'smooth',block:'center'}); }
   const validEmail=(value)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
   function ageOnDate(birth,eventDate){if(!birth||!eventDate||!/^\d{4}-\d{2}-\d{2}$/.test(eventDate))return NaN;const b=birth.split('-').map(Number),e=eventDate.split('-').map(Number);if([...b,...e].some(n=>!Number.isFinite(n)))return NaN;let age=e[0]-b[0];if(e[1]<b[1]||(e[1]===b[1]&&e[2]<b[2]))age--;return age;}
   async function verify(){const message=$('verifyMessage');if(message){message.textContent='';message.classList.remove('error');}const email=$('email')?.value.trim()||'',nickname=$('nickname')?.value.trim()||'';if(!email||!nickname){if(message)message.textContent=t('missingIdentity');return}if(!validEmail(email)){if(message)message.textContent=t('invalidEmail');return}busy($('verifyBtn'),true);try{const{response,data}=await call('verify',{email,nickname,website:$('website')?.value||''});if(data.code==='ALREADY_SUBMITTED'){setSelection(data.selectionType||state.selectionType);showDone(true);return}if(!response.ok||!data.ok){if(['WINNER_PARTIAL_MISMATCH','WINNER_NOT_LISTED','WINNER_MISMATCH','IDENTITY_MISMATCH'].includes(data.code)){showVerifyError(message,data.code);$('email')?.focus();return}if(message)message.textContent=errorText(data.code);return}setSelection(data.selectionType);state.token=data.token||data.verificationToken||'';state.accountEmail=email;state.nickname=nickname;state.eventDate=data.eventDate||'';state.eventDateTba=data.eventDateTba===true;if(!state.token){if(message)message.textContent=t('network');return}if($('contactEmail')&&(!state.reauthPending||!$('contactEmail').value))$('contactEmail').value=email;state.reauthPending=false;setText('eventDate',state.eventDateTba?tbaText():state.eventDate);showStep2()}catch{if(message)message.textContent=t('network')}finally{busy($('verifyBtn'),false);verifyReady()}}

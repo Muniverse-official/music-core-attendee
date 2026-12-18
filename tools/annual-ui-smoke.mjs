@@ -16,6 +16,8 @@ const draftId = '33333333-3333-4333-8333-333333333333';
 const roundConfig = { event_date: '2026-12-31', event_date_tba: 'false', registration_open_at: '',
   registration_close_at: '', show_event_date: 'true', test_mode: 'false', registration_paused: 'false' };
 let published = false;
+let scheduled = false;
+let configUnavailable = false;
 let submitted = false;
 let winners = [];
 
@@ -31,11 +33,12 @@ try {
     } catch { return route.fulfill({ status: 404 }); }
   });
   await context.route(`${api}/storage/v1/object/public/attendee-public-config/annual_m_pick.json`, route =>
-    published ? route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': host },
-      body: JSON.stringify({ ok: true, program: 'annual_m_pick', openAt: new Date(Date.now()-3600000).toISOString(),
+    configUnavailable ? route.fulfill({ status: 503, body: '{}' }) : (published || scheduled) ? route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': host },
+      body: JSON.stringify({ ok: true, program: 'annual_m_pick', openAt: new Date(Date.now()+(scheduled ? 3600000 : -3600000)).toISOString(),
         closeAt: new Date(Date.now()+86400000).toISOString(), publishedAt: new Date().toISOString(),
         paused: false, testMode: false, showEventDate: true, eventDateTba: false, eventDate: '2026-12-31' }) }) :
-      route.fulfill({ status: 404, body: '{}' }));
+      route.fulfill({ status: 400, contentType: 'application/json',
+        body: JSON.stringify({ statusCode: '404', error: 'not_found', message: 'Object not found', code: 'NoSuchKey' }) }));
   await context.route(`${api}/functions/v1/attendee-public?*`, async route => {
     const url = new URL(route.request().url());
     assert.equal(url.searchParams.get('program'), 'annual_m_pick');
@@ -97,7 +100,9 @@ try {
   draft.on('pageerror', e => errors.push(e.message));
   await draft.goto(`${base}annual/`);
   await draft.waitForFunction(() => document.querySelector('#closedTitle')?.textContent === '방청권 발표를 준비 중입니다.');
+  assert.equal(await draft.evaluate(() => window.AttendeeAvailability.state()), 'UNPUBLISHED');
   assert.equal(await draft.locator('.annual-winner-notice:visible').count(), 0);
+  assert.equal(await draft.locator('.annual-stepper:visible').count(), 0);
   assert.doesNotMatch(await draft.locator('main').innerText(), /일산 MBC|입장 시각/);
   assert.equal(await draft.locator('#verifyBtn').isVisible(), false);
   assert.equal(await draft.locator('.annual-mark').count(), 0);
@@ -106,25 +111,62 @@ try {
   if (process.env.ANNUAL_UI_DRAFT_SCREENSHOT) await draft.screenshot({ path: process.env.ANNUAL_UI_DRAFT_SCREENSHOT, fullPage: true });
   await draft.close();
 
+  configUnavailable = true;
+  const unavailable = await context.newPage();
+  await unavailable.goto(`${base}annual/`);
+  await unavailable.locator('#closedTitle').getByText('지금은 페이지를 확인할 수 없습니다.').waitFor();
+  assert.equal(await unavailable.evaluate(() => window.AttendeeAvailability.state()), 'UNAVAILABLE');
+  await unavailable.close();
+  configUnavailable = false;
+  scheduled = true;
+  const beforeOpen = await context.newPage();
+  await beforeOpen.goto(`${base}annual/`);
+  await beforeOpen.locator('#closedSchedule:visible').waitFor();
+  assert.equal(await beforeOpen.evaluate(() => window.AttendeeAvailability.state()), 'NOT_OPEN');
+  assert.match(await beforeOpen.locator('#closedSchedule').textContent(), /당첨 결과 발표.*KST/);
+  assert.equal(await beforeOpen.locator('.annual-winner-notice:visible').count(), 0);
+  await beforeOpen.close();
+  scheduled = false;
   published = true;
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(`${base}annual/`);
   await page.waitForFunction(() => document.documentElement.dataset.availability === 'open');
   assert.equal(await page.locator('.annual-winner-notice:visible').count(), 0);
+  assert.equal(await page.locator('#availabilityDate:visible').count(), 0);
+  assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '1');
+  await page.locator('.lookup-help summary').click();
+  assert.equal(await page.locator('.lookup-help-steps').isVisible(), true);
+  await page.locator('.lookup-help summary').click();
+  if (process.env.ANNUAL_UI_LOOKUP_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_LOOKUP_SCREENSHOT, fullPage: true });
   await page.locator('#email').fill('loser@example.invalid');
   await page.locator('#nickname').fill('Not Winner');
   await page.locator('#verifyBtn').click();
   await page.locator('#verifyMessage strong').getByText('당첨되지 않았습니다.').waitFor();
   assert.equal(await page.locator('.annual-winner-notice:visible').count(), 0);
+  if (process.env.ANNUAL_UI_NOT_SELECTED_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_NOT_SELECTED_SCREENSHOT, fullPage: true });
   await page.locator('#email').fill('winner@example.invalid');
   await page.locator('#nickname').fill('Annual Winner');
   await page.locator('#verifyBtn').click();
   await page.locator('#step2').waitFor({ state: 'visible' });
-  assert.match(await page.locator('#step2 .annual-winner-notice').innerText(), /가요대제전.*12\.31.*일산 MBC.*추후 안내/s);
+  assert.match(await page.locator('#step2 .annual-winner-notice').innerText(), /2026-12-31.*일산 MBC 드림센터 공개홀.*추후 개별 안내.*정보 입력 마감/s);
+  assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '2');
   assert.match(await page.locator('#infoDesc').textContent(), /행사 당일/);
+  assert.match(await page.locator('#noticeText').innerText(), /사진·영상 촬영/);
   assert.equal(await page.locator('.choice-card:has(input:checked)').first().evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(28, 41, 62)');
   if (process.env.ANNUAL_UI_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_SCREENSHOT, fullPage: true });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.locator('#lang').selectOption('en');
+  assert.equal(await page.locator('[data-annual-result-title]').textContent(), 'You won an audience ticket.');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  if (process.env.ANNUAL_UI_NARROW_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_NARROW_SCREENSHOT, fullPage: true });
+  for (const language of ['ja', 'zh-TW', 'zh-CN']) {
+    await page.locator('#lang').selectOption(language);
+    const layout = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: innerWidth, offenders: [...document.querySelectorAll('body *')].filter(element => { const box = element.getBoundingClientRect(); return box.width && box.right > innerWidth + 1; }).slice(0, 5).map(element => `${element.tagName}#${element.id}.${element.className}: ${element.textContent?.slice(0, 55)}`) }));
+    assert.equal(layout.width <= layout.viewport, true, `${language} must fit at 320px: ${JSON.stringify(layout)}`);
+  }
+  await page.locator('#lang').selectOption('ko');
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#name').fill('Annual QA');
   await page.locator('#birthDate').fill('2000-01-01');
   await page.locator('#koreanPhone').fill('010-1234-5678');
@@ -133,8 +175,10 @@ try {
   assert.equal(await page.locator('#consent').isChecked(), true);
   await page.locator('#submitBtn').click();
   await page.locator('#done').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '3');
   assert.match(await page.locator('#done .annual-winner-notice').innerText(), /일산 MBC/);
   assert.match(await page.locator('#doneSub').textContent(), /입장 시각/);
+  if (process.env.ANNUAL_UI_DONE_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_DONE_SCREENSHOT, fullPage: true });
   assert(requests.some(r => r.action === 'submit'));
   await page.close();
 
@@ -146,7 +190,9 @@ try {
   await already.locator('#nickname').fill('Annual Winner');
   await already.locator('#verifyBtn').click();
   await already.locator('#already').waitFor({ state: 'visible' });
+  assert.equal(await already.locator('.annual-stepper .step.active').getAttribute('data-step'), '3');
   assert.match(await already.locator('#already .annual-winner-notice').innerText(), /일산 MBC/);
+  if (process.env.ANNUAL_UI_ALREADY_SCREENSHOT) await already.screenshot({ path: process.env.ANNUAL_UI_ALREADY_SCREENSHOT, fullPage: true });
   await already.close();
 
   const reserve = await context.newPage();
@@ -158,6 +204,7 @@ try {
   await reserve.locator('#verifyBtn').click();
   await reserve.locator('#step2').waitFor({ state: 'visible' });
   assert.equal(await reserve.locator('.annual-winner-notice:visible').count(), 0);
+  if (process.env.ANNUAL_UI_RESERVE_SCREENSHOT) await reserve.screenshot({ path: process.env.ANNUAL_UI_RESERVE_SCREENSHOT, fullPage: true });
   await reserve.close();
 
   const admin = await context.newPage();
