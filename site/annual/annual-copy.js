@@ -6,7 +6,7 @@
       heroDesc: '뮤니버스 계정으로 당첨 여부를 확인하고 방청자 정보를 등록해 주세요.',
       steps: ['결과 확인', '정보 입력', '완료'],
       verifyTitle: '내 당첨 결과 확인',
-      verifyDesc: 'ANNUAL M PICK 예선 투표에 참여한 뮤니버스 계정의 가입 이메일과 닉네임을 입력해 주세요.',
+      verifyDesc: 'ANNUAL M PICK 예선 투표에 참여한\n뮤니버스 계정의 가입 이메일과 닉네임을 입력해 주세요.',
       verifyBtn: '결과 확인하기',
       accountHelpTitle: '가입 이메일·닉네임 확인 방법',
       winnerNoticeTitle: '방청 정보',
@@ -27,7 +27,7 @@
       progressLabel: '진행 단계',
       infoDesc: '행사 당일 본인 확인과 방청 안내에 사용할 정보를 입력합니다.',
       eventDate: '방청일',
-      doneSub: '티켓 수령과 입장 시간을 아래 안내에서 확인해 주세요.',
+      doneSub: '현장 교환과 입장 시간을 아래 안내에서 확인해 주세요.',
       notice: '<strong>방청 전 확인해 주세요</strong><ul><li>방청일 기준 만 15세 이상만 입장할 수 있습니다.</li><li>추후 전달되는 입장 안내와 생년월일을 확인할 수 있는 본인 사진 신분증을 지참해 주세요.</li><li>방청권 양도·판매·명의 변경과 현장 사진·영상 촬영은 불가합니다.</li></ul>',
       under15: '방청일 기준 만 15세 이상만 참여할 수 있습니다.'
     },
@@ -57,7 +57,7 @@
       progressLabel: 'Progress',
       infoDesc: 'Enter the information used for identity verification and attendance notices.',
       eventDate: 'Attendance date',
-      doneSub: 'Please review the ticket collection and entry times below.',
+      doneSub: 'Please review the wristband exchange and entry times below.',
       notice: '<strong>Before you attend</strong><ul><li>You must be at least 15 on the attendance date.</li><li>Bring your entry notice and your own photo ID showing your date of birth.</li><li>Ticket transfer, resale, name changes, and photo or video recording are not allowed.</li></ul>',
       under15: 'You must be at least 15 on the attendance date.'
     },
@@ -87,7 +87,7 @@
       progressLabel: '進行状況',
       infoDesc: 'イベント当日の本人確認と観覧案内に使用する情報を入力してください。',
       eventDate: '観覧日',
-      doneSub: '以下のチケット受取・入場時間をご確認ください。',
+      doneSub: '以下のリストバンド交換・入場時間をご確認ください。',
       notice: '<strong>観覧前にご確認ください</strong><ul><li>観覧日時点で満15歳以上の方のみ入場できます。</li><li>後日届く入場案内と生年月日を確認できる本人の顔写真付き身分証明書をお持ちください。</li><li>観覧券の譲渡・販売・名義変更および会場での写真・動画撮影は禁止です。</li></ul>',
       under15: '観覧日時点で満15歳以上の方のみ参加できます。'
     },
@@ -117,7 +117,7 @@
       progressLabel: '進度',
       infoDesc: '請填寫活動當日本人確認與觀眾通知所需資料。',
       eventDate: '觀眾活動日期',
-      doneSub: '請查看下方的領票與入場時間。',
+      doneSub: '請查看下方的手環兌換與入場時間。',
       notice: '<strong>入場前請確認</strong><ul><li>活動日須年滿15歲方可入場。</li><li>請攜帶之後收到的入場通知及可核對出生日期的本人附照片身分證件。</li><li>票券不得轉讓、販售或更名，現場亦禁止拍照及錄影。</li></ul>',
       under15: '活動日須年滿15歲。'
     },
@@ -147,11 +147,19 @@
       progressLabel: '进度',
       infoDesc: '请填写活动当天身份核验及观众通知所需信息。',
       eventDate: '观众活动日期',
-      doneSub: '请查看下方的领票与入场时间。',
+      doneSub: '请查看下方的手环兑换与入场时间。',
       notice: '<strong>入场前请确认</strong><ul><li>活动日须年满15周岁方可入场。</li><li>请携带之后收到的入场通知及可核对出生日期的本人附照片身份证件。</li><li>票券不得转让、出售或更名，现场也禁止拍照及录像。</li></ul>',
       under15: '活动日须年满15周岁。'
     }
   };
+  const privacy = {
+    ko: '<dl class="privacy-grid"><div><dt>개인정보처리자</dt><dd>㈜티앤케이팩토리(뮤니버스)</dd></div><div><dt>수집·이용 목적</dt><dd>ANNUAL M PICK 당첨자 확인, 2026 가요대제전 방청자 등록·본인 및 연령 확인·지정좌석과 현장 입장 관리, 방청 안내와 연락(문자·이메일·필요 시 X DM)</dd></div><div><dt>수집 항목</dt><dd>뮤니버스 가입 이메일·닉네임, 이름, 국적, 생년월일, 전화번호, 방청 안내용 이메일, X 계정(모두 필수)</dd></div><div><dt>보유·이용 기간</dt><dd>2026 가요대제전 방청 종료 후 즉시 파기합니다.</dd></div><div><dt>동의 거부 및 불이익</dt><dd>동의를 거부할 수 있습니다. 동의하지 않으면 방청자 정보를 등록하거나 방청권을 이용할 수 없습니다.</dd></div></dl>',
+    en: '<dl class="privacy-grid"><div><dt>Data controller</dt><dd>㈜티앤케이팩토리 (Muniverse)</dd></div><div><dt>Purpose</dt><dd>Verify ANNUAL M PICK winners; register attendees; verify identity and age; manage assigned seats and entry for the 2026 Gayo Daejejeon; and send attendance notices by SMS, email or X DM when needed.</dd></div><div><dt>Required information</dt><dd>Muniverse account email and nickname, full name, nationality, date of birth, phone number, email for attendance notices, and X account.</dd></div><div><dt>Retention</dt><dd>Deleted immediately after attendance at the 2026 Gayo Daejejeon ends.</dd></div><div><dt>Refusal and consequences</dt><dd>You may refuse consent. Without it, you cannot register attendee information or use the audience ticket.</dd></div></dl>',
+    ja: '<dl class="privacy-grid"><div><dt>個人情報取扱事業者</dt><dd>㈜티앤케이팩토리（Muniverse）</dd></div><div><dt>取得・利用目的</dt><dd>ANNUAL M PICK当選者の確認、2026歌謡大祭典の観覧者登録・本人および年齢確認・指定席と入場の管理、SMS・メール・必要に応じたXのDMによる観覧案内。</dd></div><div><dt>取得項目（すべて必須）</dt><dd>Muniverse登録メールアドレス・ニックネーム、氏名、国籍、生年月日、電話番号、観覧案内用メールアドレス、Xアカウント。</dd></div><div><dt>保有・利用期間</dt><dd>2026歌謡大祭典の観覧終了後、直ちに削除します。</dd></div><div><dt>同意の拒否と影響</dt><dd>同意を拒否できます。拒否した場合は観覧者情報の登録および観覧券の利用ができません。</dd></div></dl>',
+    'zh-TW': '<dl class="privacy-grid"><div><dt>個人資料處理者</dt><dd>㈜티앤케이팩토리（Muniverse）</dd></div><div><dt>蒐集與利用目的</dt><dd>核對ANNUAL M PICK中獎者、登記2026歌謠大祭典觀眾、核對身分與年齡、管理指定座位與入場，並以簡訊、電子郵件或必要時以X私訊提供觀覽通知。</dd></div><div><dt>蒐集項目（均為必填）</dt><dd>Muniverse註冊信箱與暱稱、姓名、國籍、出生日期、電話、觀覽通知用信箱及X帳號。</dd></div><div><dt>保有與利用期間</dt><dd>2026歌謠大祭典觀覽結束後立即刪除。</dd></div><div><dt>拒絕同意及其影響</dt><dd>您可以拒絕同意；若拒絕，將無法登記觀眾資料或使用觀眾票券。</dd></div></dl>',
+    'zh-CN': '<dl class="privacy-grid"><div><dt>个人信息处理者</dt><dd>㈜티앤케이팩토리（Muniverse）</dd></div><div><dt>收集与使用目的</dt><dd>核对ANNUAL M PICK中奖者、登记2026歌谣大祭典观众、核对身份与年龄、管理指定座位及入场，并通过短信、电子邮件或必要时通过X私信提供观演通知。</dd></div><div><dt>收集项目（均为必填）</dt><dd>Muniverse注册邮箱与昵称、姓名、国籍、出生日期、电话、观演通知邮箱及X账号。</dd></div><div><dt>保存与使用期限</dt><dd>2026歌谣大祭典观演结束后立即删除。</dd></div><div><dt>拒绝同意及其影响</dt><dd>您可以拒绝同意；拒绝后无法登记观众信息或使用观众票券。</dd></div></dl>'
+  };
+  for (const [lang, html] of Object.entries(privacy)) copy[lang].privacy = html;
   for (const [lang, values] of Object.entries(copy)) Object.assign(window.MC_COPY[lang], values);
   const language = document.getElementById('lang');
   const values = () => copy[language?.value] || copy.ko;

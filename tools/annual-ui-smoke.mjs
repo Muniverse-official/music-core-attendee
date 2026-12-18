@@ -144,6 +144,8 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.availability === 'open');
   assert.equal(await page.locator('.annual-winner-notice:visible').count(), 0);
   assert.equal(await page.locator('.annual-guidance:visible').count(), 0);
+  assert.match(await page.locator('#verifyDesc').textContent(), /참여한\n뮤니버스 계정의/);
+  assert.equal(await page.locator('#verifyDesc').evaluate(element => getComputedStyle(element).whiteSpace), 'pre-line');
   assert.equal(await page.locator('#availabilityDate:visible').count(), 0);
   assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '1');
   await page.locator('.lookup-help summary').click();
@@ -162,8 +164,11 @@ try {
   await page.locator('#verifyBtn').click();
   await page.locator('#step2').waitFor({ state: 'visible' });
   assert.match(await page.locator('#step2 .annual-winner-notice').innerText(), /2026-12-31.*일산 MBC 드림센터 공개홀.*17:30~19:00.*입장 시작.*19:00.*정보 입력 마감/s);
-  assert.equal(await page.locator('#step2 .annual-guidance-group').count(), 4);
-  assert.match(await page.locator('#step2 .annual-guidance').innerText(), /12월 23일.*29일.*17:30~19:00.*20:30 전.*1월 1일 새벽 1시 이후/s);
+  assert.equal(await page.locator('#step2 .annual-guidance-group').count(), 3);
+  assert.match(await page.locator('#step2 .annual-guidance').innerText(), /17:30~19:00.*20:30 전.*1월 1일 새벽 1시 이후/s);
+  assert.doesNotMatch(await page.locator('#step2 .annual-guidance').innerText(), /사전 방문 수령|경영센터|12월 23일/);
+  assert.equal(await page.locator('#step2 details.privacy').getAttribute('open'), '');
+  assert.match(await page.locator('#privacyText').innerText(), /㈜티앤케이팩토리.*X 계정\(모두 필수\).*방청 종료 후 즉시 파기/s);
   assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '2');
   assert.match(await page.locator('#infoDesc').textContent(), /행사 당일/);
   assert.equal(await page.locator('#step2 .important-note').isVisible(), false);
@@ -173,6 +178,7 @@ try {
   await page.locator('#lang').selectOption('en');
   assert.equal(await page.locator('[data-annual-result-title]').textContent(), 'You won an audience ticket.');
   assert.equal(await page.locator('#step2 .annual-guidance h2').textContent(), '2026 Gayo Daejejeon attendance guide');
+  assert.match(await page.locator('#privacyText').innerText(), /Data controller.*X account.*immediately after attendance/s);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   if (process.env.ANNUAL_UI_NARROW_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_NARROW_SCREENSHOT, fullPage: true });
   for (const language of ['ja', 'zh-TW', 'zh-CN']) {
@@ -192,7 +198,7 @@ try {
   await page.locator('#done').waitFor({ state: 'visible' });
   assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '3');
   assert.match(await page.locator('#done .annual-winner-notice').innerText(), /일산 MBC/);
-  assert.match(await page.locator('#doneSub').textContent(), /티켓 수령과 입장 시간/);
+  assert.match(await page.locator('#doneSub').textContent(), /현장 교환과 입장 시간/);
   assert.equal(await page.locator('#done .annual-guidance:visible').count(), 1);
   if (process.env.ANNUAL_UI_DONE_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_DONE_SCREENSHOT, fullPage: true });
   assert(requests.some(r => r.action === 'submit'));

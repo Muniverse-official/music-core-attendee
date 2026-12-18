@@ -202,6 +202,10 @@ html[lang="en"] .attendance-compact[data-attendee-program="annual_m_pick"] .hero
   background: var(--action);
   border-color: var(--action);
 }
+.attendance-compact[data-attendee-program="annual_m_pick"] .privacy-grid :is(dt, dd) {
+  font-size: 14px;
+  line-height: 1.6;
+}
 .attendance-compact[data-attendee-program="annual_m_pick"] :is(.panel, #closedCard.closed-card) {
   border-color: #3a4253;
 }
@@ -279,7 +283,7 @@ html[lang="en"] .attendance-compact[data-attendee-program="annual_m_pick"] .hero
 .attendance-compact[data-attendee-program="annual_m_pick"] #step1 #verifyDesc {
   max-width: 370px;
   margin: 0 auto;
-  white-space: normal;
+  white-space: pre-line;
   font-size: 14px;
   line-height: 1.65;
 }
