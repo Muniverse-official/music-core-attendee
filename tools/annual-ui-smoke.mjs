@@ -111,7 +111,8 @@ try {
   const title = await draft.locator('#heroTitle').boundingBox();
   assert(hero && title);
   const titlePosition = (title.y + title.height / 2 - hero.y) / hero.height;
-  assert(titlePosition > 0.42 && titlePosition < 0.66, `Hero title too low or too high: ${titlePosition}`);
+  assert(Math.abs(titlePosition - 0.5) < 0.025, `Hero title must be vertically centered: ${titlePosition}`);
+  assert(Number.parseFloat(await draft.locator('#heroTitle').evaluate(element => getComputedStyle(element).fontSize)) >= 28);
   assert.equal(await draft.evaluate(async () => { await document.fonts.ready; return document.fonts.check('900 20px Pretendard'); }), true);
   if (process.env.ANNUAL_UI_DRAFT_SCREENSHOT) await draft.screenshot({ path: process.env.ANNUAL_UI_DRAFT_SCREENSHOT, fullPage: true });
   await draft.close();

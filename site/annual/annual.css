@@ -86,16 +86,19 @@ html:has(> body[data-attendee-program="annual_m_pick"]) {
   inset: 0;
   display: flex;
   justify-content: center;
-  padding: 6% 10% 0;
+  padding: 0 10%;
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] .hero #heroTitle {
   color: #edf3ff;
   font-family: Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-  font-size: clamp(19px, 5vw, 32px);
+  font-size: clamp(28px, 7.7vw, 42px);
   font-weight: 900;
   line-height: 1.25;
   letter-spacing: -.045em;
   text-shadow: 0 2px 8px #000c;
+}
+html[lang="en"] .attendance-compact[data-attendee-program="annual_m_pick"] .hero #heroTitle {
+  font-size: clamp(20px, 6vw, 32px);
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] .annual-sr-only {
   position: absolute;
@@ -478,9 +481,6 @@ html:is([lang="ja"], [lang^="zh"]) .attendance-compact[data-attendee-program="an
   }
   .attendance-compact[data-attendee-program="annual_m_pick"] .hero::after {
     box-shadow: 0 0 12px 14px #07102a;
-  }
-  .attendance-compact[data-attendee-program="annual_m_pick"] .hero-inner {
-    padding-bottom: 7%;
   }
   .attendance-compact[data-attendee-program="annual_m_pick"] .annual-stepper {
     padding: 11px 10px;
