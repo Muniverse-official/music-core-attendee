@@ -4,7 +4,7 @@ import {stripTypeScriptTypes} from 'node:module';
 const root=import.meta.dirname+'/..',results=[];
 const check=(name,pass,actual)=>results.push({name,pass,actual});
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json'}});
-const code=name=>stripTypeScriptTypes(fs.readFileSync(root+'/supabase/functions/'+name+'/index.ts','utf8').replace(/import \{ revealRows \} from '\.\.\/_shared\/privacy\.ts';\n/, 'const revealRows=async x=>x;\n'),{mode:'transform'});
+const code=name=>stripTypeScriptTypes(fs.readFileSync(root+'/supabase/functions/'+name+'/index.ts','utf8').replace(/import \{ revealRows \} from '\.\.\/_shared\/privacy\.ts';\r?\n/, 'const revealRows=async x=>x;\n'),{mode:'transform'});
 function runtime(source,fetch){let handler;const ctx=vm.createContext({Deno:{env:{get:k=>k==='SUPABASE_URL'?'https://db.invalid':k==='SUPABASE_SERVICE_ROLE_KEY'?'test-only-secret':null},serve:h=>handler=h},fetch,Headers,Request,Response,URL,AbortSignal,Date,performance,crypto,TextEncoder,TextDecoder,Uint8Array,Map,Set,setTimeout,clearTimeout});vm.runInContext(source,ctx);return handler;}
 const jobs=['music_core','fans_pick'].map((program,i)=>({id:i+1,program,round_id:'11111111-1111-4111-8111-111111111111',winner_id:'22222222-2222-4222-8222-222222222222',payload:{name:'QA'}}));
 async function worker(mode,authorized=true){
@@ -35,15 +35,22 @@ check('worker_old_deployment_visible_in_health',r.health.every(x=>x.status==='up
 r=await worker('success',false);check('worker_rejects_unauthorized',r.status===403&&!r.calls.some(x=>x.includes('attendee_delivery_claim')),r.status);
 
 const uploads=[];
+let annualPublished=false;
 const sync=runtime(code('attendee-config-sync'),async(u,init={})=>{
  const path=new URL(u).pathname,body=init.body?JSON.parse(init.body):null;
  if(path.endsWith('/attendee_internal_secrets'))return json([{secret:'qa-sync'}]);
- if(path.endsWith('/attendee_round_public_context'))return json({round_id:'qa-round',round_title:'QA회차',version:7,registration_open_at:'2026-09-09T08:00:00Z',registration_close_at:'2026-09-10T02:00:00Z',show_event_date:'false',event_date:'2026-09-12',webhook_token:'never-publish-this',apps_script_url:'never-publish-this'});
+ if(path.endsWith('/attendee_round_public_context'))return json(body.p_program==='annual_m_pick'&&!annualPublished?{round_id:null}:{round_id:'qa-round',round_title:'QA회차',version:7,registration_open_at:'2026-09-09T08:00:00Z',registration_close_at:'2026-09-10T02:00:00Z',show_event_date:'false',event_date:'2026-09-12',webhook_token:'never-publish-this',apps_script_url:'never-publish-this'});
  if(path.startsWith('/storage/')){uploads.push({body,headers:init.headers});return json({});}
  throw Error('Unexpected sync request');
 });
-for(let i=0;i<2;i++)await sync(new Request('https://db.invalid/functions/v1/attendee-config-sync',{method:'POST',headers:{'x-sync-secret':'qa-sync'}}));
+for(let i=0;i<2;i++){
+ const response=await sync(new Request('https://db.invalid/functions/v1/attendee-config-sync',{method:'POST',headers:{'x-sync-secret':'qa-sync'}}));
+ check('sync_skips_unpublished_annual_'+i,(await response.json()).annual_m_pick.skipped===true);
+}
 check('sync_republishes_heartbeat_without_setting_changes',uploads.length===4,uploads.length);
+annualPublished=true;
+const publishedResponse=await sync(new Request('https://db.invalid/functions/v1/attendee-config-sync',{method:'POST',headers:{'x-sync-secret':'qa-sync'}}));
+check('sync_publishes_annual_after_release',(await publishedResponse.json()).annual_m_pick.program==='annual_m_pick'&&uploads.filter(x=>x.body.program==='annual_m_pick').length===1);
 check('sync_uses_valid_cache_control',uploads.every(x=>x.headers['cache-control']==='max-age=30, must-revalidate'));
 check('sync_never_publishes_delivery_secrets',uploads.every(x=>!('webhook_token'in x.body)&&!('apps_script_url'in x.body)&&x.body.eventDate===null&&x.body.configVersion===7));
 
