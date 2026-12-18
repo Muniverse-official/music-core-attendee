@@ -360,6 +360,22 @@ async function publishRound(input: Input) {
   return { id };
 }
 
+async function updatePublishedKingClose(input: Input) {
+  const id = selectedId(input.id);
+  const close = fromKstInput(clean(input.close, 16));
+  const now = Date.now();
+  if (!close || close <= now) throw new ApiError("date", 400, "접수 마감일을 미래의 한국 시간으로 입력해 주세요.");
+  const updated = await db().prepare(`
+    UPDATE finger_king.rounds SET close_at = ?
+    WHERE id = ? AND kind = 'king' AND published_at IS NOT NULL
+      AND completed_at IS NULL AND close_at > ? AND announce_at < ?
+      AND (purge_at IS NULL OR purge_at > ?)
+    RETURNING id
+  `).bind(close, id, now, close, close).first<string>("id");
+  if (!updated) throw new ApiError("locked", 409, "접수가 진행 중인 핑거왕중왕 회차만 마감을 변경할 수 있습니다.");
+  return { id, closeAt: close };
+}
+
 async function pauseRound(input: Input) {
   const id = selectedId(input.id);
   if (typeof input.paused !== "boolean") throw new ApiError("input");
@@ -463,7 +479,7 @@ async function promoteWinner(input: Input) {
         AND (r.published_at IS NULL OR (r.completed_at IS NULL AND r.close_at > ?)))
     RETURNING w.id
   `).bind(id, roundId, now, now).first<string>("id");
-  if (!promoted) throw new ApiError("promote", 409, "전환할 수 없습니다. 예비 명단과 배송지 제출 상태를 다시 확인해 주세요.");
+  if (!promoted) throw new ApiError("promote", 409, "전환할 수 없습니다. 예비 명단과 접수 마감 상태를 다시 확인해 주세요.");
   return { id: promoted };
 }
 
@@ -552,6 +568,7 @@ const adminActions: Record<string, (input: Input) => Promise<unknown>> = Object.
   "admin-rounds": listRounds,
   "admin-save": saveRound,
   "admin-publish": publishRound,
+  "admin-update-close": updatePublishedKingClose,
   "admin-pause": pauseRound,
   "admin-complete": completeRound,
   "admin-winners": listWinners,

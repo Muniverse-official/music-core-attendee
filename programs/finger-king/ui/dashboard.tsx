@@ -110,6 +110,16 @@ export function AdminDashboard({ embedded = false, kind = "prediction" }: { embe
     });
   }
 
+  async function updateClose(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const close = new FormData(event.currentTarget).get("close");
+    await work(async () => {
+      await post("admin-update-close", { id: activeId, close });
+      await loadRounds(activeId);
+      setNotice("배송지 접수 마감을 변경했습니다. 공개 페이지에는 마감 시각이 표시되지 않습니다.");
+    });
+  }
+
   async function importRoster(raw: string) {
     return work(async () => {
       const rows = parseRoster(raw);
@@ -231,6 +241,10 @@ export function AdminDashboard({ embedded = false, kind = "prediction" }: { embe
 
 
               </dl>
+              {king && active.phase !== "completed" && active.phase !== "closed" && <form className="admin-form" onSubmit={updateClose}>
+                <label><span>배송지 접수 마감 변경 <small>KST</small></span><input key={active.close_at} name="close" type="datetime-local" defaultValue={toKstInput(active.close_at)} required /></label>
+                <button className="admin-outline" type="submit" disabled={busy}>마감 변경</button>
+              </form>}
               {active.phase !== "completed" && active.phase !== "closed" && <>
                 <button className="admin-outline" type="button" disabled={busy} onClick={() => void changeRelease(active.paused_at ? "resume" : "pause")}>{active.paused_at ? "조회·접수 다시 열기" : "조회·접수 일시 중지"}</button>
                 <button className="admin-outline" type="button" disabled={busy} onClick={() => void changeRelease("complete")}>발표 종료</button>

@@ -139,6 +139,11 @@ try {
   await call('admin-import', { id: kingRound, rows: [['king@example.invalid', '왕중왕', '초대권 굿즈']] });
   assert.deepEqual(await call('admin-import', { id: kingRound, rows: [['reserve@example.invalid', '예비 검수', '초대권 굿즈']] }), { inserted: 0, skipped: 1 });
   await call('admin-publish', { id: kingRound });
+  await call('admin-update-close', { id: kingRound, close: kst(5400000) }, 403, false);
+  assert.equal((await call('admin-update-close', { id: kingRound, close: kst(-60000) }, 400)).error, 'date');
+  await call('admin-update-close', { id: kingRound, close: kst(5400000) });
+  assert((await call('admin-rounds')).rounds.find(row => row.id === kingRound).close_at > Date.now() + 3600000);
+  assert.equal((await call('admin-update-close', { id, close: kst(5400000) }, 409)).error, 'locked');
   const kingListing = (await call('status')).groups.find(group => group.id === kingRound);
   assert.equal(kingListing.kind, 'king');
   await call('admin-pause', { id: kingRound, paused: true });
