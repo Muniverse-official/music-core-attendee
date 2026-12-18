@@ -102,6 +102,7 @@ try {
   await draft.waitForFunction(() => document.querySelector('#closedTitle')?.textContent === '방청권 발표를 준비 중입니다.');
   assert.equal(await draft.evaluate(() => window.AttendeeAvailability.state()), 'UNPUBLISHED');
   assert.equal(await draft.locator('.annual-winner-notice:visible').count(), 0);
+  assert.equal(await draft.locator('.annual-guidance:visible').count(), 0);
   assert.equal(await draft.locator('.annual-stepper:visible').count(), 0);
   assert.doesNotMatch(await draft.locator('main').innerText(), /일산 MBC|입장 시각/);
   assert.equal(await draft.locator('#verifyBtn').isVisible(), false);
@@ -139,6 +140,7 @@ try {
   await page.goto(`${base}annual/`);
   await page.waitForFunction(() => document.documentElement.dataset.availability === 'open');
   assert.equal(await page.locator('.annual-winner-notice:visible').count(), 0);
+  assert.equal(await page.locator('.annual-guidance:visible').count(), 0);
   assert.equal(await page.locator('#availabilityDate:visible').count(), 0);
   assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '1');
   await page.locator('.lookup-help summary').click();
@@ -150,20 +152,24 @@ try {
   await page.locator('#verifyBtn').click();
   await page.locator('#verifyMessage strong').getByText('당첨되지 않았습니다.').waitFor();
   assert.equal(await page.locator('.annual-winner-notice:visible').count(), 0);
+  assert.equal(await page.locator('.annual-guidance:visible').count(), 0);
   if (process.env.ANNUAL_UI_NOT_SELECTED_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_NOT_SELECTED_SCREENSHOT, fullPage: true });
   await page.locator('#email').fill('winner@example.invalid');
   await page.locator('#nickname').fill('Annual Winner');
   await page.locator('#verifyBtn').click();
   await page.locator('#step2').waitFor({ state: 'visible' });
-  assert.match(await page.locator('#step2 .annual-winner-notice').innerText(), /2026-12-31.*일산 MBC 드림센터 공개홀.*추후 개별 안내.*정보 입력 마감/s);
+  assert.match(await page.locator('#step2 .annual-winner-notice').innerText(), /2026-12-31.*일산 MBC 드림센터 공개홀.*17:30~19:00.*입장 시작.*19:00.*정보 입력 마감/s);
+  assert.equal(await page.locator('#step2 .annual-guidance-group').count(), 4);
+  assert.match(await page.locator('#step2 .annual-guidance').innerText(), /12월 23일.*29일.*17:30~19:00.*20:30 전.*1월 1일 새벽 1시 이후/s);
   assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '2');
   assert.match(await page.locator('#infoDesc').textContent(), /행사 당일/);
-  assert.match(await page.locator('#noticeText').innerText(), /사진·영상 촬영/);
+  assert.equal(await page.locator('#step2 .important-note').isVisible(), false);
   assert.equal(await page.locator('.choice-card:has(input:checked)').first().evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(28, 41, 62)');
   if (process.env.ANNUAL_UI_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_SCREENSHOT, fullPage: true });
   await page.setViewportSize({ width: 320, height: 844 });
   await page.locator('#lang').selectOption('en');
   assert.equal(await page.locator('[data-annual-result-title]').textContent(), 'You won an audience ticket.');
+  assert.equal(await page.locator('#step2 .annual-guidance h2').textContent(), '2026 Gayo Daejejeon attendance guide');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   if (process.env.ANNUAL_UI_NARROW_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_NARROW_SCREENSHOT, fullPage: true });
   for (const language of ['ja', 'zh-TW', 'zh-CN']) {
@@ -183,7 +189,8 @@ try {
   await page.locator('#done').waitFor({ state: 'visible' });
   assert.equal(await page.locator('.annual-stepper .step.active').getAttribute('data-step'), '3');
   assert.match(await page.locator('#done .annual-winner-notice').innerText(), /일산 MBC/);
-  assert.match(await page.locator('#doneSub').textContent(), /입장 시각/);
+  assert.match(await page.locator('#doneSub').textContent(), /티켓 수령과 입장 시간/);
+  assert.equal(await page.locator('#done .annual-guidance:visible').count(), 1);
   if (process.env.ANNUAL_UI_DONE_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_DONE_SCREENSHOT, fullPage: true });
   assert(requests.some(r => r.action === 'submit'));
   await page.close();
@@ -198,6 +205,7 @@ try {
   await already.locator('#already').waitFor({ state: 'visible' });
   assert.equal(await already.locator('.annual-stepper .step.active').getAttribute('data-step'), '3');
   assert.match(await already.locator('#already .annual-winner-notice').innerText(), /일산 MBC/);
+  assert.equal(await already.locator('#already .annual-guidance:visible').count(), 1);
   if (process.env.ANNUAL_UI_ALREADY_SCREENSHOT) await already.screenshot({ path: process.env.ANNUAL_UI_ALREADY_SCREENSHOT, fullPage: true });
   await already.close();
 
@@ -210,6 +218,8 @@ try {
   await reserve.locator('#verifyBtn').click();
   await reserve.locator('#step2').waitFor({ state: 'visible' });
   assert.equal(await reserve.locator('.annual-winner-notice:visible').count(), 0);
+  assert.equal(await reserve.locator('.annual-guidance:visible').count(), 0);
+  assert.equal(await reserve.locator('#step2 .important-note').isVisible(), true);
   if (process.env.ANNUAL_UI_RESERVE_SCREENSHOT) await reserve.screenshot({ path: process.env.ANNUAL_UI_RESERVE_SCREENSHOT, fullPage: true });
   await reserve.close();
 
