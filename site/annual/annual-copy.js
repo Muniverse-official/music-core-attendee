@@ -2,7 +2,7 @@
   'use strict';
   const copy = {
     ko: {
-      heroTitle: '2026 ANNUAL M PICK<br><em>방청권 당첨 확인</em>',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>방청권 당첨 확인',
       heroDesc: '뮤니버스 계정으로 당첨 여부를 확인하고 방청자 정보를 등록해 주세요.',
       winnerNoticeTitle: '당첨자 방청 안내',
       eventLine: '2026 MBC 가요대제전 · 12.31 · 일산 MBC · 입장 시각 추후 안내',
@@ -13,7 +13,7 @@
       under15: '방청일 기준 만 15세 이상만 참여할 수 있습니다.'
     },
     en: {
-      heroTitle: '2026 ANNUAL M PICK<br><em>Audience Ticket Results</em>',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>Audience Ticket Results',
       heroDesc: 'Check your result with your Muniverse account and register your attendee information.',
       winnerNoticeTitle: 'Winner attendance details',
       eventLine: '2026 MBC Gayo Daejejeon · 31 Dec · MBC Ilsan · Entry time to be announced',
@@ -23,7 +23,7 @@
       under15: 'You must be at least 15 on the attendance date.'
     },
     ja: {
-      heroTitle: '2026 ANNUAL M PICK<br><em>観覧当選確認</em>',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>観覧当選確認',
       heroDesc: 'Muniverseアカウントで当選結果を確認し、観覧者情報をご登録ください。',
       winnerNoticeTitle: '当選者向け観覧案内',
       eventLine: '2026 MBC歌謡大祭典 · 12.31 · MBC一山 · 入場時間は後日案内',
@@ -34,7 +34,7 @@
       under15: '観覧日時点で満15歳以上の方のみ参加できます。'
     },
     'zh-TW': {
-      heroTitle: '2026 ANNUAL M PICK<br><em>觀眾中獎確認</em>',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>觀眾中獎確認',
       heroDesc: '請使用 Muniverse 帳號確認結果並登記觀眾資料。',
       winnerNoticeTitle: '中獎者觀覽資訊',
       eventLine: '2026 MBC 歌謠大祭典 · 12.31 · MBC 一山 · 入場時間另行通知',
@@ -45,7 +45,7 @@
       under15: '活動日須年滿15歲。'
     },
     'zh-CN': {
-      heroTitle: '2026 ANNUAL M PICK<br><em>观众中奖确认</em>',
+      heroTitle: '<span class="annual-sr-only">2026 ANNUAL M PICK </span>观众中奖确认',
       heroDesc: '请使用 Muniverse 账号确认结果并登记观众信息。',
       winnerNoticeTitle: '中奖者观览信息',
       eventLine: '2026 MBC 歌谣大祭典 · 12.31 · MBC 一山 · 入场时间另行通知',

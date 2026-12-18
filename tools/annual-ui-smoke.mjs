@@ -26,7 +26,7 @@ try {
     if (!file.startsWith(root + path.sep)) return route.abort();
     try {
       const body = await readFile(file);
-      const contentType = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' }[path.extname(file)];
+      const contentType = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }[path.extname(file)];
       return route.fulfill({ body, contentType });
     } catch { return route.fulfill({ status: 404 }); }
   });
@@ -100,6 +100,10 @@ try {
   assert.equal(await draft.locator('.annual-winner-notice:visible').count(), 0);
   assert.doesNotMatch(await draft.locator('main').innerText(), /일산 MBC|입장 시각/);
   assert.equal(await draft.locator('#verifyBtn').isVisible(), false);
+  assert.equal(await draft.locator('.annual-mark').count(), 0);
+  assert.match(await draft.locator('.hero').evaluate(element => getComputedStyle(element).backgroundImage), /annual-m-pick-prelim\.jpg/);
+  assert.equal(await draft.evaluate(async () => { await document.fonts.ready; return document.fonts.check('900 20px Pretendard'); }), true);
+  if (process.env.ANNUAL_UI_DRAFT_SCREENSHOT) await draft.screenshot({ path: process.env.ANNUAL_UI_DRAFT_SCREENSHOT, fullPage: true });
   await draft.close();
 
   published = true;

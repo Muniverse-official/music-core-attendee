@@ -1,3 +1,46 @@
+@font-face {
+  font-family: Pretendard;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/Pretendard-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: Pretendard;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/Pretendard-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: Pretendard;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/Pretendard-SemiBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: Pretendard;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/Pretendard-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: Pretendard;
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('./assets/fonts/Pretendard-ExtraBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: Pretendard;
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('./assets/fonts/Pretendard-Black.woff2') format('woff2');
+}
+
 html:has(> body[data-attendee-program="annual_m_pick"]) {
   background: #070a13;
   color-scheme: dark;
@@ -15,61 +58,52 @@ html:has(> body[data-attendee-program="annual_m_pick"]) {
 }
 
 .attendance-compact[data-attendee-program="annual_m_pick"] .hero {
-  min-height: 220px;
-  padding: 30px 22px;
+  aspect-ratio: 884 / 500;
+  min-height: 0;
+  padding: 0;
   border-color: #a47d3d;
-  background: linear-gradient(120deg, #0a1021, #152139 50%, #0a1021);
+  background: #07112b url('./assets/annual-m-pick-prelim.jpg') center / 100% 100% no-repeat;
 }
 
 .attendance-compact[data-attendee-program="annual_m_pick"] .hero::before {
-  content: "";
-  position: absolute;
-  inset: -18px;
-  z-index: -1;
-  background: url('./assets/annual-m-pick-prelim.jpg') center 43% / cover no-repeat;
-  filter: blur(15px);
-  opacity: .34;
+  content: none;
 }
 
+/* The source poster includes preliminary-round copy below the official logo. */
 .attendance-compact[data-attendee-program="annual_m_pick"] .hero::after {
-  background: linear-gradient(90deg, transparent, #caa86634 50%, transparent),
-    radial-gradient(circle, #f6dda3a0 1px, transparent 1.5px) 0 0 / 24px 23px;
+  inset: 44% 16% 9%;
+  z-index: 0;
+  border-radius: 16px;
+  background: #07102a;
+  box-shadow: 0 0 24px 25px #07102a;
   mask-image: none;
-  opacity: .65;
+  opacity: 1;
 }
 
-.attendance-compact[data-attendee-program="annual_m_pick"] .hero-inner { gap: 14px; }
-.attendance-compact[data-attendee-program="annual_m_pick"] .annual-mark {
-  display: grid;
-  gap: 2px;
-  place-items: center;
-  width: max-content;
-  padding: 5px 18px 7px;
-  color: #f7db9f;
-  text-shadow: 0 1px 0 #6d4b1e, 0 3px 13px #000;
-  border-bottom: 1px solid #b48643;
-}
-.attendance-compact[data-attendee-program="annual_m_pick"] .annual-mark span {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .22em;
-}
-.attendance-compact[data-attendee-program="annual_m_pick"] .annual-mark strong {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(24px, 7vw, 36px);
-  font-weight: 800;
-  line-height: .88;
-  letter-spacing: .025em;
-  text-align: center;
+.attendance-compact[data-attendee-program="annual_m_pick"] .hero-inner {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 10% 8%;
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] .hero #heroTitle {
-  font-size: clamp(20px, 5vw, 27px);
-  line-height: 1.32;
-  letter-spacing: -.025em;
+  color: #edf3ff;
+  font-family: Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  font-size: clamp(19px, 5vw, 32px);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -.045em;
+  text-shadow: 0 2px 8px #000c;
 }
-.attendance-compact[data-attendee-program="annual_m_pick"] .hero #heroTitle em {
-  color: #f6d99e;
-  font-size: .92em;
+.attendance-compact[data-attendee-program="annual_m_pick"] .annual-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] .annual-winner-notice {
   margin: 12px 0 18px;
@@ -120,7 +154,13 @@ html:has(> body[data-attendee-program="annual_m_pick"]) {
 
 @media (max-width: 620px) {
   .attendance-compact[data-attendee-program="annual_m_pick"] .hero {
-    min-height: 190px;
-    padding: 25px 14px;
+    min-height: 0;
+    padding: 0;
+  }
+  .attendance-compact[data-attendee-program="annual_m_pick"] .hero::after {
+    box-shadow: 0 0 12px 14px #07102a;
+  }
+  .attendance-compact[data-attendee-program="annual_m_pick"] .hero-inner {
+    padding-bottom: 7%;
   }
 }
