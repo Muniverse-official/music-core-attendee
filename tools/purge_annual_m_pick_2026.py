@@ -109,8 +109,9 @@ def main() -> int:
         if remaining:
             raise RuntimeError(f"Purge incomplete: {table} still contains {remaining} row(s)")
 
-    request(base, key, f"/storage/v1/object/{BUCKET}/{OBJECT}", method="DELETE")
-    print("Database and public configuration purge verified. Remove any downloaded CSVs and other copies separately.")
+    request(base, key, f"/storage/v1/object/{BUCKET}", method="DELETE",
+            body={"prefixes": [OBJECT]})
+    print("Database purge verified; public configuration removal accepted by Storage. Remove downloaded CSVs and other copies separately.")
     return 0
 
 

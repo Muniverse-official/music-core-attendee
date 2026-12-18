@@ -43,7 +43,7 @@ class PurgeTest(unittest.TestCase):
 
         def fake_request(_base, _key, path, method="GET", body=None, headers=None):
             nonlocal deleted
-            calls.append((method, path))
+            calls.append((method, path, body))
             if "attendee_rounds" in path and method == "GET":
                 return 200, {}, '[{"id":"round-1","config":{"event_date":"2026-12-31"},"is_public":true}]'
             if method == "DELETE":
@@ -54,11 +54,12 @@ class PurgeTest(unittest.TestCase):
              patch.object(sys, "argv", ["purge_annual_m_pick_2026.py", "--apply", "--confirm", purge.CONFIRMATION]), \
              patch.object(purge, "request", side_effect=fake_request):
             self.assertEqual(purge.main(), 0)
-        writes = [(method, path) for method, path in calls if method != "GET"]
+        writes = [(method, path, body) for method, path, body in calls if method != "GET"]
         self.assertEqual(writes[0][0], "PATCH")
         self.assertIn("attendee_rounds", writes[0][1])
         self.assertIn("annual_m_pick_winners", writes[-2][1])
-        self.assertIn("/storage/v1/object/", writes[-1][1])
+        self.assertEqual(writes[-1][1], "/storage/v1/object/attendee-public-config")
+        self.assertEqual(writes[-1][2], {"prefixes": ["annual_m_pick.json"]})
 
 
 if __name__ == "__main__":
