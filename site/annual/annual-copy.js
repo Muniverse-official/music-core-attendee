@@ -13,7 +13,7 @@
       eventLine: '2026 MBC 가요대제전 · 12.31\n일산 MBC 드림센터 공개홀\n티켓 교환 17:30~19:00 · 입장 19:00',
       resultKicker: '당첨',
       resultTitle: '방청권 당첨을 축하합니다.',
-      resultDesc: '안내 내용을 확인하고 방청자 정보를 등록해 주세요.',
+      resultDesc: '안내 확인 후 정보를 등록해 주세요.',
       venueLabel: '장소',
       venue: '일산 MBC 드림센터 공개홀',
       ticketLabel: '티켓 교환',
@@ -185,7 +185,12 @@
     const closeAt = window.AttendeeAvailability?.schedule?.()?.closeAt;
     const date = closeAt && new Date(closeAt);
     if (window.AttendeeAvailability?.state?.() !== 'OPEN' || !(date instanceof Date) || !Number.isFinite(date.getTime())) { node.hidden = true; return; }
-    node.textContent = `${values().deadlineLabel} · ${formatKst(date)} KST`;
+    const label = document.createElement('span');
+    label.textContent = values().deadlineLabel;
+    const time = document.createElement('time');
+    time.dateTime = date.toISOString();
+    time.textContent = `${formatKst(date)} KST`;
+    node.replaceChildren(label, time);
     node.hidden = false;
   };
   const applyNotice = () => {

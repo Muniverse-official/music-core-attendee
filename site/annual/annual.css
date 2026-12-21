@@ -148,11 +148,16 @@ html[lang="en"] .attendance-compact[data-attendee-program="annual_m_pick"] .hero
   line-height: 1.4;
   word-break: keep-all;
 }
-.attendance-compact[data-attendee-program="annual_m_pick"] .annual-guidance-intro {
+.attendance-compact[data-attendee-program="annual_m_pick"] :is(.annual-guidance-intro, .annual-guidance-sms) {
   margin: 8px 0 0;
   color: #cdd6e6;
   font-size: 13px;
   line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .annual-guidance-sms {
+  margin-top: 4px;
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] .annual-guidance-group {
   margin-top: 17px;
@@ -389,6 +394,7 @@ html[lang="en"] .attendance-compact[data-attendee-program="annual_m_pick"] .hero
   color: #d1d9e6;
   font-size: 13px;
   line-height: 1.55;
+  word-break: keep-all;
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] .annual-event-details {
   margin: 9px 0 0;
@@ -437,6 +443,10 @@ html[lang="en"] .attendance-compact[data-attendee-program="annual_m_pick"] .hero
   font-size: 12px;
   font-weight: 700;
   text-align: center;
+}
+.attendance-compact[data-attendee-program="annual_m_pick"] .annual-deadline time {
+  display: block;
+  white-space: nowrap;
 }
 .attendance-compact[data-attendee-program="annual_m_pick"] #step2 > .section-heading {
   margin: 24px 0 8px;

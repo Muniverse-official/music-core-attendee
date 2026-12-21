@@ -4,7 +4,8 @@
   const guides = {
     ko: {
       title: '2026 가요대제전 방청 안내',
-      intro: '당첨자 정보 등록 전, 현장 교환과 입장 일정을 확인해 주세요.',
+      intro: '현장 교환·입장 시간을 확인해 주세요.',
+      sms: '별도 안내 문자를 한 번 더 보내드립니다.',
       sections: [
         { title: '정보 등록 및 좌석', items: [
           '본 공연은 만 15세 이상 관람 가능하며, 지정좌석제로 운영됩니다.',
@@ -25,7 +26,8 @@
     },
     en: {
       title: '2026 Gayo Daejejeon attendance guide',
-      intro: 'Please check the wristband exchange and entry details before registering your information.',
+      intro: 'Check the wristband exchange and entry times before registering.',
+      sms: 'A separate attendance guidance text message will be sent again.',
       sections: [
         { title: 'Registration and seating', items: [
           'Admission is for ages 15 and over. Seats are assigned.',
@@ -46,7 +48,8 @@
     },
     ja: {
       title: '2026 MBC歌謡大祭典 観覧案内',
-      intro: '観覧者情報を登録する前に、リストバンド交換と入場時間をご確認ください。',
+      intro: '登録前にリストバンド交換・入場時間をご確認ください。',
+      sms: '観覧案内のSMSを別途もう一度お送りします。',
       sections: [
         { title: '情報登録・座席', items: [
           '満15歳以上の方が観覧できます。座席は指定席です。',
@@ -67,7 +70,8 @@
     },
     'zh-TW': {
       title: '2026 MBC 歌謠大祭典觀覽指南',
-      intro: '登記觀覽者資料前，請先確認手環兌換與入場安排。',
+      intro: '登記前請先確認手環兌換與入場時間。',
+      sms: '我們會另外再發送一則觀覽通知簡訊。',
       sections: [
         { title: '資料登記與座位', items: [
           '本活動限年滿15歲者入場，採指定座位制。',
@@ -88,7 +92,8 @@
     },
     'zh-CN': {
       title: '2026 MBC 歌谣大祭典观演指南',
-      intro: '登记观众信息前，请先确认手环兑换和入场安排。',
+      intro: '登记前请先确认手环兑换和入场时间。',
+      sms: '我们还会另外再发送一条观演通知短信。',
       sections: [
         { title: '信息登记与座位', items: [
           '本活动限年满15周岁者入场，采用指定座位制。',
@@ -124,6 +129,7 @@
       container.setAttribute('aria-label', guide.title);
       add(container, 'h2', guide.title);
       add(container, 'p', guide.intro, 'annual-guidance-intro');
+      add(container, 'p', guide.sms, 'annual-guidance-sms');
       for (const section of guide.sections) {
         const group = add(container, 'div', '', 'annual-guidance-group');
         add(group, 'h3', section.title);

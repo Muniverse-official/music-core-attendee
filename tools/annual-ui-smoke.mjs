@@ -166,6 +166,7 @@ try {
   assert.match(await page.locator('#step2 .annual-winner-notice').innerText(), /2026-12-31.*일산 MBC 드림센터 공개홀.*17:30~19:00.*입장 시작.*19:00.*정보 입력 마감/s);
   assert.equal(await page.locator('#step2 .annual-guidance-group').count(), 3);
   assert.match(await page.locator('#step2 .annual-guidance').innerText(), /17:30~19:00.*20:30 전.*1월 1일 새벽 1시 이후/s);
+  assert.equal(await page.locator('#step2 .annual-guidance-sms').innerText(), '별도 안내 문자를 한 번 더 보내드립니다.');
   assert.doesNotMatch(await page.locator('#step2 .annual-guidance').innerText(), /사전 방문 수령|경영센터|12월 23일/);
   assert.equal(await page.locator('#step2 details.privacy').getAttribute('open'), '');
   assert.match(await page.locator('#privacyText').innerText(), /㈜티앤케이팩토리.*X 계정\(모두 필수\).*방청 종료 시까지 보유·이용하며, 종료 후 즉시 파기.*동의하지 않으면 방청자 정보 등록과 방청 안내가 불가능하여 방청이 제한됩니다/s);
@@ -177,6 +178,8 @@ try {
   assert.equal(await page.locator('.choice-card:has(input:checked)').first().evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(28, 41, 62)');
   if (process.env.ANNUAL_UI_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_SCREENSHOT, fullPage: true });
   await page.setViewportSize({ width: 320, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  if (process.env.ANNUAL_UI_KO_NARROW_SCREENSHOT) await page.screenshot({ path: process.env.ANNUAL_UI_KO_NARROW_SCREENSHOT, fullPage: true });
   await page.locator('#lang').selectOption('en');
   assert.equal(await page.locator('[data-annual-result-title]').textContent(), 'You won an audience ticket.');
   assert.equal(await page.locator('#step2 .annual-guidance h2').textContent(), '2026 Gayo Daejejeon attendance guide');
