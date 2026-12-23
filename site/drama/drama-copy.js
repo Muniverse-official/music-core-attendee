@@ -1,8 +1,9 @@
 (() => {
   'use strict';
+  const hero = (title, label) => `<span class="drama-title-sr">${title}</span><span class="drama-wordmark" aria-hidden="true"></span><span class="drama-title-label">${label}</span>`;
   const copy = {
     ko: {
-      heroTitle: "2026 MBC 연기대상<br>방청권 당첨 확인",
+      heroTitle: hero('2026 MBC 연기대상', '방청권 당첨 확인'),
       heroDesc: "뮤니버스 계정으로 당첨 여부를 확인하고 방청자 정보를 등록해 주세요.",
       steps: ['결과 확인', '정보 입력', '완료'],
       verifyTitle: '내 당첨 결과 확인',
@@ -33,7 +34,7 @@
       under15: '방청일 기준 만 15세 이상만 참여할 수 있습니다.'
     },
     en: {
-      heroTitle: "2026 MBC Drama Awards<br>Audience Ticket Results",
+      heroTitle: hero('2026 MBC Drama Awards', 'Audience Ticket Results'),
       heroDesc: "Check your result with your Muniverse account and register your attendee information.",
       steps: ['Check result', 'Your details', 'Complete'],
       verifyTitle: 'Check your result',
@@ -64,7 +65,7 @@
       under15: 'You must be at least 15 on the attendance date.'
     },
     ja: {
-      heroTitle: "2026 MBC演技大賞<br>観覧当選確認",
+      heroTitle: hero('2026 MBC演技大賞', '観覧当選確認'),
       heroDesc: "Muniverseアカウントで当選結果を確認し、観覧者情報をご登録ください。",
       steps: ['結果確認', '情報入力', '完了'],
       verifyTitle: '当選結果を確認',
@@ -95,7 +96,7 @@
       under15: '観覧日時点で満15歳以上の方のみ参加できます。'
     },
     'zh-TW': {
-      heroTitle: "2026 MBC演技大賞<br>觀眾中獎確認",
+      heroTitle: hero('2026 MBC演技大賞', '觀眾中獎確認'),
       heroDesc: "請使用Muniverse帳號確認結果並登記觀眾資料。",
       steps: ['確認結果', '填寫資料', '完成'],
       verifyTitle: '確認中獎結果',
@@ -126,7 +127,7 @@
       under15: '活動日須年滿15歲。'
     },
     'zh-CN': {
-      heroTitle: "2026 MBC演技大赏<br>观众中奖确认",
+      heroTitle: hero('2026 MBC演技大赏', '观众中奖确认'),
       heroDesc: "请使用Muniverse账号确认结果并登记观众信息。",
       steps: ['确认结果', '填写信息', '完成'],
       verifyTitle: '确认中奖结果',

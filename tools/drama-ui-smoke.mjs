@@ -98,6 +98,8 @@ try {
   assert.equal(await draft.locator('#verifyBtn').isVisible(), false);
   assert.equal(await draft.locator('.annual-guidance:visible').count(), 0);
   assert.match(await draft.locator('.hero').evaluate(e => getComputedStyle(e).backgroundImage), /drama-banner\.jpg/);
+  assert.match(await draft.locator('.drama-wordmark').evaluate(e => getComputedStyle(e).backgroundImage), /drama-profile\.jpg/);
+  assert.equal(await draft.locator('.drama-title-label').textContent(), '방청권 당첨 확인');
   if (process.env.DRAMA_UI_DRAFT_SCREENSHOT) await draft.screenshot({ path: process.env.DRAMA_UI_DRAFT_SCREENSHOT, fullPage: true });
   await draft.close();
 
