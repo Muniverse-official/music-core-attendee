@@ -25,7 +25,7 @@ try {
     if (!file.startsWith(root + path.sep)) return route.abort();
     try {
       const body = await readFile(file);
-      const contentType = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }[path.extname(file)];
+    const contentType = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }[path.extname(file)];
       return route.fulfill({ body, contentType });
     } catch { return route.fulfill({ status: 404 }); }
   });
@@ -97,8 +97,8 @@ try {
   await draft.waitForFunction(() => window.AttendeeAvailability?.state() === 'UNPUBLISHED');
   assert.equal(await draft.locator('#verifyBtn').isVisible(), false);
   assert.equal(await draft.locator('.annual-guidance:visible').count(), 0);
-  assert.match(await draft.locator('.hero').evaluate(e => getComputedStyle(e).backgroundImage), /drama-banner\.jpg/);
-  assert.match(await draft.locator('.drama-wordmark').evaluate(e => getComputedStyle(e).backgroundImage), /drama-profile\.jpg/);
+  assert.match(await draft.locator('.drama-wordmark').evaluate(e => getComputedStyle(e).backgroundImage), /drama-wordmark\.png/);
+  assert.match(await draft.locator('.hero').evaluate(e => getComputedStyle(e).backgroundImage), /drama-stage\.png/);
   assert.equal(await draft.locator('.drama-title-label').textContent(), '방청권 당첨 확인');
   if (process.env.DRAMA_UI_DRAFT_SCREENSHOT) await draft.screenshot({ path: process.env.DRAMA_UI_DRAFT_SCREENSHOT, fullPage: true });
   await draft.close();

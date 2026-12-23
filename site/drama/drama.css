@@ -61,19 +61,18 @@ html:has(> body[data-attendee-program="drama_awards"]) {
   min-height: 0;
   padding: 0;
   border-color: #a47d3d;
-  background: #03130f url('./assets/drama-banner.jpg') 25% center / auto 260% no-repeat;
+  background: #03130f url('./assets/drama-stage.png') center center / cover no-repeat;
 }
 
 .attendance-compact[data-attendee-program="drama_awards"] .hero::before {
   content: none;
 }
 
-/* Keep the banner's lettered section out of the crop; use its official wordmark below. */
 .attendance-compact[data-attendee-program="drama_awards"] .hero::after {
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #020d0b99, #03150f70 55%, #020d0b99);
+  background: linear-gradient(90deg, #020d0b55, #03150f14 50%, #020d0b55);
   box-shadow: none;
   mask-image: none;
   opacity: 1;
@@ -114,9 +113,7 @@ html:has(> body[data-attendee-program="drama_awards"]) {
   display: block;
   width: min(100%, 560px);
   aspect-ratio: 630 / 90;
-  background: url('./assets/drama-profile.jpg') 50% 29% / 126.98% auto no-repeat;
-  mix-blend-mode: screen;
-  mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+  background: url('./assets/drama-wordmark.png') center 30% / 100% auto no-repeat;
 }
 .attendance-compact[data-attendee-program="drama_awards"] .drama-title-label {
   display: block;
@@ -652,7 +649,7 @@ html:is([lang="ja"], [lang^="zh"]) .attendance-compact[data-attendee-program="dr
 @media (max-width: 620px) {
   .attendance-compact[data-attendee-program="drama_awards"] .hero {
     aspect-ratio: 1.48;
-    background-position: 25% center;
+    background-position: center center;
   }
   .attendance-compact[data-attendee-program="drama_awards"] .hero::after {
     box-shadow: none;
