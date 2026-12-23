@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const hero = (title, label) => `<span class="drama-title-sr">${title}</span><span class="drama-wordmark" aria-hidden="true"></span><span class="drama-title-label">${label}</span>`;
+  const hero = (title, label) => `<span class="drama-title-sr">${title}</span><span class="drama-title-label">${label}</span>`;
   const copy = {
     ko: {
       heroTitle: hero('2026 MBC 연기대상', '방청권 당첨 확인'),
