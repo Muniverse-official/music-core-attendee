@@ -2,9 +2,12 @@
   'use strict';
   if (!window.MC_COPY) await import('./i18n.js');
 
-  const annual = document.body.dataset.attendeeProgram === 'annual_m_pick';
-  const API = annual
-    ? 'https://kkaoerbblpuszptiibvo.supabase.co/functions/v1/attendee-public?program=annual_m_pick'
+  const program = document.body.dataset.attendeeProgram;
+  const annual = program === 'annual_m_pick';
+  const drama = program === 'drama_awards';
+  const special = annual || drama;
+  const API = special
+    ? `https://kkaoerbblpuszptiibvo.supabase.co/functions/v1/attendee-public?program=${program}`
     : 'https://tcxugltvmatbgsmcepso.supabase.co/functions/v1/music-core-attendee';
   const $ = (id) => document.getElementById(id);
   const state = { selectionType: 'primary', token: '', accountEmail: '', nickname: '', eventDate: '', eventDateTba: false, busy: false };
@@ -176,7 +179,7 @@
     const delay=Math.min(8000,Math.max(0,Number(window.AttendeeAvailability?.burstDelay?.(action)||0)));
     if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
     const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 20000);
-    try { const response = await fetch(`${API}${annual?'&':'?'}action=${encodeURIComponent(action)}`, { method:'POST', headers:{'content-type':'application/json',[annual?'x-annual-m-pick-request':'x-music-core-request']:'1','x-request-id':crypto.randomUUID()}, body:JSON.stringify(payload), cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal }); let data={}; try{data=await response.json();}catch{} return {response,data}; }
+    try { const response = await fetch(`${API}${special?'&':'?'}action=${encodeURIComponent(action)}`, { method:'POST', headers:{'content-type':'application/json',[drama?'x-drama-awards-request':annual?'x-annual-m-pick-request':'x-music-core-request']:'1','x-request-id':crypto.randomUUID()}, body:JSON.stringify(payload), cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal }); let data={}; try{data=await response.json();}catch{} return {response,data}; }
     finally { clearTimeout(timeout); }
   }
   function errorText(code) { if (code==='NOT_OPEN'||code==='CLOSED') return windowText(code); if (code==='WINNER_PARTIAL_MISMATCH') return partialMismatchText(); if (code==='WINNER_NOT_LISTED'||code==='WINNER_MISMATCH'||code==='IDENTITY_MISMATCH') return notListedText(); if (code==='RATE_LIMITED'||code==='TOO_MANY_ATTEMPTS') return t('rate'); if (code==='CONSENT_REQUIRED') return t('consentNeeded'); if (['SESSION_INVALID','SESSION_EXPIRED','INVALID_SESSION'].includes(code)) return t('session'); if (code==='UNDER_15') return t('under15'); return t('network'); }
@@ -187,7 +190,7 @@
     const firstLine = document.createElement('span');
     firstLine.textContent = errorText(code);
     const notSelected = ['WINNER_NOT_LISTED','WINNER_MISMATCH','IDENTITY_MISMATCH'].includes(code);
-    if (annual && notSelected) {
+    if (special && notSelected) {
       const result = document.createElement('strong');
       result.textContent = notSelectedText();
       message.appendChild(result);
@@ -204,7 +207,7 @@
   }
   function reauthenticate(){const consent=$('consent');if(consent)consent.checked=false;$('reserve')?.classList.add('hidden');state.token='';state.reauthPending=true;document.body.classList.remove('already-state');$('step2')?.classList.add('hidden');$('step1')?.classList.remove('hidden');setText('verifyMessage',t('session'));$('step1')?.scrollIntoView({behavior:'smooth',block:'start'});verifyReady();}
   function showStep2() { $('reserve')?.classList.toggle('hidden',!isReserve());reserveLanguage();document.body.classList.remove('already-state'); $('step1')?.classList.add('hidden'); $('step2')?.classList.remove('hidden'); $('done')?.classList.add('hidden'); $('already')?.classList.add('hidden'); setStep(2); (isReserve()?$('reserve'):$('step2'))?.scrollIntoView({behavior:'smooth',block:'start'}); }
-  function showDone(already=false,eventDate='') { $('reserve')?.classList.add('hidden'); $('step1')?.classList.add('hidden'); $('step2')?.classList.add('hidden'); $('done')?.classList.toggle('hidden',already); $('already')?.classList.toggle('hidden',!already); document.body.classList.toggle('already-state',already); if(already){if(annual)setStep(3);setText('alreadyMessage',t('already'));reserveLanguage();$('already')?.scrollIntoView({behavior:'smooth',block:'center'});return;} setStep(3); setText('doneTitle',t('doneTitle'));setText('doneDesc',t('doneDesc'));setText('doneMain',t('doneMain'));setText('doneSub',t('doneSub'));setText('doneEventDate',state.eventDateTba?tbaText():(eventDate||state.eventDate||'-'));reserveLanguage();$('done')?.scrollIntoView({behavior:'smooth',block:'center'}); }
+  function showDone(already=false,eventDate='') { $('reserve')?.classList.add('hidden'); $('step1')?.classList.add('hidden'); $('step2')?.classList.add('hidden'); $('done')?.classList.toggle('hidden',already); $('already')?.classList.toggle('hidden',!already); document.body.classList.toggle('already-state',already); if(already){if(special)setStep(3);setText('alreadyMessage',t('already'));reserveLanguage();$('already')?.scrollIntoView({behavior:'smooth',block:'center'});return;} setStep(3); setText('doneTitle',t('doneTitle'));setText('doneDesc',t('doneDesc'));setText('doneMain',t('doneMain'));setText('doneSub',t('doneSub'));setText('doneEventDate',state.eventDateTba?tbaText():(eventDate||state.eventDate||'-'));reserveLanguage();$('done')?.scrollIntoView({behavior:'smooth',block:'center'}); }
   const validEmail=(value)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
   function ageOnDate(birth,eventDate){if(!birth||!eventDate||!/^\d{4}-\d{2}-\d{2}$/.test(eventDate))return NaN;const b=birth.split('-').map(Number),e=eventDate.split('-').map(Number);if([...b,...e].some(n=>!Number.isFinite(n)))return NaN;let age=e[0]-b[0];if(e[1]<b[1]||(e[1]===b[1]&&e[2]<b[2]))age--;return age;}
   async function verify(){const message=$('verifyMessage');if(message){message.textContent='';message.classList.remove('error');}const email=$('email')?.value.trim()||'',nickname=$('nickname')?.value.trim()||'';if(!email||!nickname){if(message)message.textContent=t('missingIdentity');return}if(!validEmail(email)){if(message)message.textContent=t('invalidEmail');return}busy($('verifyBtn'),true);try{const{response,data}=await call('verify',{email,nickname,website:$('website')?.value||''});if(data.code==='ALREADY_SUBMITTED'){setSelection(data.selectionType||state.selectionType);showDone(true);return}if(!response.ok||!data.ok){if(['WINNER_PARTIAL_MISMATCH','WINNER_NOT_LISTED','WINNER_MISMATCH','IDENTITY_MISMATCH'].includes(data.code)){showVerifyError(message,data.code);$('email')?.focus();return}if(message)message.textContent=errorText(data.code);return}setSelection(data.selectionType);state.token=data.token||data.verificationToken||'';state.accountEmail=email;state.nickname=nickname;state.eventDate=data.eventDate||'';state.eventDateTba=data.eventDateTba===true;if(!state.token){if(message)message.textContent=t('network');return}if($('contactEmail')&&(!state.reauthPending||!$('contactEmail').value))$('contactEmail').value=email;state.reauthPending=false;setText('eventDate',state.eventDateTba?tbaText():state.eventDate);showStep2()}catch{if(message)message.textContent=t('network')}finally{busy($('verifyBtn'),false);verifyReady()}}

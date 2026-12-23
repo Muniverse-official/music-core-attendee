@@ -22,21 +22,22 @@ if(b.action==='login'){const u=C(b.username,40).toLowerCase();if(typeof b.passwo
 const s=await auth(r);if(!await throttle('console-session:'+s.token_hash,180,60))throw new Err('RATE_LIMITED',429);
 if(b.action==='logout'){await DB(`attendee_console_sessions?token_hash=eq.${s.token_hash}`,{method:'DELETE'});return J(r,{ok:true})}
 if(b.action==='get_scoped'){
- const selected=C(b.program,20);if(!['music_core','fans_pick','annual_m_pick'].includes(selected))throw new Err('INVALID_PROGRAM');
+ const selected=C(b.program,20);if(!['music_core','fans_pick','annual_m_pick','drama_awards'].includes(selected))throw new Err('INVALID_PROGRAM');
  const selectedRound=b.round_id?ID(b.round_id):null;
  await audit(s.username,'view_personal_data');
- const [music_core,fans_pick,annual_m_pick,history]=await Promise.all([
+ const [music_core,fans_pick,annual_m_pick,drama_awards,history]=await Promise.all([
   rpc('attendee_round_data_scoped',{p_program:'music_core',p_round_id:selected==='music_core'?selectedRound:null,p_include_winners:selected==='music_core'}),
   rpc('attendee_round_data_scoped',{p_program:'fans_pick',p_round_id:selected==='fans_pick'?selectedRound:null,p_include_winners:selected==='fans_pick'}),
   rpc('attendee_round_data_scoped',{p_program:'annual_m_pick',p_round_id:selected==='annual_m_pick'?selectedRound:null,p_include_winners:selected==='annual_m_pick'}),
+  rpc('attendee_round_data_scoped',{p_program:'drama_awards',p_round_id:selected==='drama_awards'?selectedRound:null,p_include_winners:selected==='drama_awards'}),
   DB('attendee_console_audit?select=id,username,program,action,detail,created_at&order=id.desc&limit=60')
  ]);
- return J(r,{ok:true,username:s.username,expiresAt:s.expires_at,music_core,fans_pick,annual_m_pick,history,delivery:{},serverTime:new Date().toISOString(),revision:REV});
+ return J(r,{ok:true,username:s.username,expiresAt:s.expires_at,music_core,fans_pick,annual_m_pick,drama_awards,history,delivery:{},serverTime:new Date().toISOString(),revision:REV});
 }
-if(b.action==='get'){await audit(s.username,'view_personal_data');const[music_core,fans_pick,annual_m_pick,history,delivery]=await Promise.all([rpc('attendee_round_data',{p_program:'music_core'}),rpc('attendee_round_data',{p_program:'fans_pick'}),rpc('attendee_round_data',{p_program:'annual_m_pick'}),DB('attendee_console_audit?select=id,username,program,action,detail,created_at&order=id.desc&limit=60'),rpc('attendee_delivery_console',{})]);return J(r,{ok:true,username:s.username,expiresAt:s.expires_at,music_core,fans_pick,annual_m_pick,history,delivery,serverTime:new Date().toISOString(),revision:REV})}
+if(b.action==='get'){await audit(s.username,'view_personal_data');const[music_core,fans_pick,annual_m_pick,drama_awards,history,delivery]=await Promise.all([rpc('attendee_round_data',{p_program:'music_core'}),rpc('attendee_round_data',{p_program:'fans_pick'}),rpc('attendee_round_data',{p_program:'annual_m_pick'}),rpc('attendee_round_data',{p_program:'drama_awards'}),DB('attendee_console_audit?select=id,username,program,action,detail,created_at&order=id.desc&limit=60'),rpc('attendee_delivery_console',{})]);return J(r,{ok:true,username:s.username,expiresAt:s.expires_at,music_core,fans_pick,annual_m_pick,drama_awards,history,delivery,serverTime:new Date().toISOString(),revision:REV})}
 if(b.action==='change_password'){if(!await throttle('console-password:'+s.username,5,600))throw new Err('RATE_LIMITED',429);if(typeof b.current_password!=='string'||typeof b.new_password!=='string'||b.new_password.length<12||b.new_password.length>128)throw new Err('PASSWORD_LENGTH');if(!eq(await PH(b.current_password,s.account.password_salt,s.account.iterations),s.account.password_hash))throw new Err('INVALID_CREDENTIALS',400);const salt=random();await DB(`attendee_console_accounts?username=eq.${encodeURIComponent(s.username)}`,{method:'PATCH',body:JSON.stringify({password_hash:await PH(b.new_password,salt,600000),password_salt:salt,iterations:600000,updated_at:new Date().toISOString()})});await DB(`attendee_console_sessions?username=eq.${encodeURIComponent(s.username)}`,{method:'DELETE'});await audit(s.username,'change_password');return J(r,{ok:true,relogin:true})}
-const p=b.program;if(!['music_core','fans_pick','annual_m_pick'].includes(p))throw new Err('INVALID_PROGRAM');let data:O={};
-if(b.action==='retry_delivery'){if(p==='annual_m_pick')throw new Err('DELIVERY_DISABLED',409);if(!Number.isSafeInteger(b.id)||b.id<1)throw new Err('INVALID_FIELDS');const out=await rpc('attendee_delivery_retry',{p_program:p,p_round_id:ID(b.round_id),p_id:b.id,p_username:s.username});return J(r,{...out,ok:true})}
+const p=b.program;if(!['music_core','fans_pick','annual_m_pick','drama_awards'].includes(p))throw new Err('INVALID_PROGRAM');let data:O={};
+if(b.action==='retry_delivery'){if(['annual_m_pick','drama_awards'].includes(p))throw new Err('DELIVERY_DISABLED',409);if(!Number.isSafeInteger(b.id)||b.id<1)throw new Err('INVALID_FIELDS');const out=await rpc('attendee_delivery_retry',{p_program:p,p_round_id:ID(b.round_id),p_id:b.id,p_username:s.username});return J(r,{...out,ok:true})}
 
 if(b.action==='create_round'){const title=C(b.title,120);if(!title)throw new Err('ROUND_TITLE_REQUIRED');data={title};if(b.source_round_id)data.source_round_id=ID(b.source_round_id)}
 else{if(!b.round_id)throw new Err('ROUND_REQUIRED',409);data.round_id=ID(b.round_id);

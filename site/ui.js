@@ -34,7 +34,7 @@
     document.querySelector('.done-date')?.classList.add('hidden');
 
     const copy = audienceGuideCopy[currentLanguage()];
-    const annual = document.body.dataset.attendeeProgram === 'annual_m_pick';
+    const annual = ['annual_m_pick','drama_awards'].includes(document.body.dataset.attendeeProgram);
     const annualCopy = annual ? window.MC_COPY?.[currentLanguage()] : null;
     const contactHint = document.getElementById('contactHint');
     const doneSub = document.getElementById('doneSub');
