@@ -3,7 +3,7 @@ export const REVISION = '20260908-load-v5';
 export const CACHE_TTL_MS = 10_000;
 export const ERROR_BACKOFF_MS = 2_000;
 const ORIGIN = 'https://muniverse-official.github.io';
-const PROGRAMS = new Set(['music_core', 'fans_pick', 'annual_m_pick']);
+const PROGRAMS = new Set(['music_core', 'fans_pick', 'annual_m_pick', 'drama_awards']);
 
 // Each warm Edge worker owns this cache. No global/distributed-cache guarantee.
 export function createConfigHandler({fetchFn = fetch, now = Date.now, getEnv}) {

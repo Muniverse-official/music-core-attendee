@@ -20,7 +20,7 @@ async function sync(program:string,optional=false){
 Deno.serve(async r=>{
  try{
   const expected=await secret();if(r.method!=='POST'||!expected||!eq(expected,r.headers.get('x-sync-secret')||''))return new Response('forbidden',{status:403});
-  const[music_core,fans_pick,annual_m_pick]=await Promise.all([sync('music_core'),sync('fans_pick'),sync('annual_m_pick',true)]);
-  return new Response(JSON.stringify({ok:true,music_core,fans_pick,annual_m_pick,revision:REV}),{headers:{'content-type':'application/json','cache-control':'no-store'}});
+  const[music_core,fans_pick,annual_m_pick,drama_awards]=await Promise.all([sync('music_core'),sync('fans_pick'),sync('annual_m_pick',true),sync('drama_awards',true)]);
+  return new Response(JSON.stringify({ok:true,music_core,fans_pick,annual_m_pick,drama_awards,revision:REV}),{headers:{'content-type':'application/json','cache-control':'no-store'}});
  }catch{return new Response(JSON.stringify({ok:false,error:'sync_failed',revision:REV}),{status:500,headers:{'content-type':'application/json','cache-control':'no-store'}});}
 });

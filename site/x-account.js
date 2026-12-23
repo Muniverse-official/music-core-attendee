@@ -51,7 +51,7 @@
   function applyLanguage() {
     if ($('xAccountLabel')) $('xAccountLabel').textContent = currentCopy().label;
     if ($('xAccountHint')) $('xAccountHint').textContent = currentCopy().hint +
-      (document.body.dataset.attendeeProgram === 'annual_m_pick' ? ' ' + ANNUAL_HINT[currentLanguage()] : '');
+      (['annual_m_pick','drama_awards'].includes(document.body.dataset.attendeeProgram) ? ' ' + ANNUAL_HINT[currentLanguage()] : '');
   }
 
   function clearMessage() {
@@ -94,7 +94,7 @@
       const url = new URL(rawUrl, window.location.href);
       if (url.pathname.endsWith('/functions/v1/music-core-attendee-register')) return true;
       if (url.pathname.endsWith('/functions/v1/music-core-attendee-register-v2')) return true;
-      if (url.pathname.endsWith('/functions/v1/attendee-public') && url.searchParams.get('program') === 'annual_m_pick' && url.searchParams.get('action') === 'submit') return true;
+      if (url.pathname.endsWith('/functions/v1/attendee-public') && ['annual_m_pick','drama_awards'].includes(url.searchParams.get('program')) && url.searchParams.get('action') === 'submit') return true;
       return url.pathname.endsWith('/functions/v1/music-core-attendee') && url.searchParams.get('action') === 'submit';
     } catch {
       return false;
