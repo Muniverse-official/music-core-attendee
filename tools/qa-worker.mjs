@@ -39,13 +39,15 @@ let annualPublished=false;
 const sync=runtime(code('attendee-config-sync'),async(u,init={})=>{
  const path=new URL(u).pathname,body=init.body?JSON.parse(init.body):null;
  if(path.endsWith('/attendee_internal_secrets'))return json([{secret:'qa-sync'}]);
- if(path.endsWith('/attendee_round_public_context'))return json(body.p_program==='annual_m_pick'&&!annualPublished?{round_id:null}:{round_id:'qa-round',round_title:'QA회차',version:7,registration_open_at:'2026-09-09T08:00:00Z',registration_close_at:'2026-09-10T02:00:00Z',show_event_date:'false',event_date:'2026-09-12',webhook_token:'never-publish-this',apps_script_url:'never-publish-this'});
+  if(path.endsWith('/attendee_round_public_context'))return json((body.p_program==='annual_m_pick'&&!annualPublished)||body.p_program==='drama_awards'?{round_id:null}:{round_id:'qa-round',round_title:'QA회차',version:7,registration_open_at:'2026-09-09T08:00:00Z',registration_close_at:'2026-09-10T02:00:00Z',show_event_date:'false',event_date:'2026-09-12',webhook_token:'never-publish-this',apps_script_url:'never-publish-this'});
  if(path.startsWith('/storage/')){uploads.push({body,headers:init.headers});return json({});}
  throw Error('Unexpected sync request');
 });
 for(let i=0;i<2;i++){
  const response=await sync(new Request('https://db.invalid/functions/v1/attendee-config-sync',{method:'POST',headers:{'x-sync-secret':'qa-sync'}}));
- check('sync_skips_unpublished_annual_'+i,(await response.json()).annual_m_pick.skipped===true);
+  const result=await response.json();
+  check('sync_skips_unpublished_annual_'+i,result.annual_m_pick.skipped===true);
+  check('sync_skips_unpublished_drama_'+i,result.drama_awards.skipped===true);
 }
 check('sync_republishes_heartbeat_without_setting_changes',uploads.length===4,uploads.length);
 annualPublished=true;
