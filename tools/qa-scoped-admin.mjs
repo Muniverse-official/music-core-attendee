@@ -120,8 +120,9 @@ try {
   assert.deepEqual(payload.music_core.winners.map(w => w.id), [primary]);
   assert.deepEqual(payload.fans_pick.winners, []);
   assert.deepEqual(payload.annual_m_pick.winners, []);
+  assert.deepEqual(payload.drama_awards.winners, []);
   assert.equal(payload.music_core.loaded_round_id, m);
-  assert.equal(requests.filter(r => r.path.endsWith('/rpc/attendee_round_data_scoped')).length, 3);
+  assert.equal(requests.filter(r => r.path.endsWith('/rpc/attendee_round_data_scoped')).length, 4);
   assert.equal(requests.some(r => r.path.endsWith('/rpc/attendee_round_data')), false);
   assert.equal(requests.some(r => r.path.endsWith('/rpc/attendee_delivery_console')), false);
   console.log('PASS scoped edge: authenticated request loads one round without legacy full-data RPC');
