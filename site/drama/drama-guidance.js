@@ -4,7 +4,6 @@
     ko: {
       title: '2026 MBC 연기대상 방청 안내',
       intro: '방청 자격과 본인 확인 규정을 확인해 주세요.',
-      notice: '본 당첨자는 장소와 입장 시각 등 최종 입장 안내가 담긴 별도 문자를 반드시 확인해 주세요. 한국 번호가 없으면 등록한 이메일·X DM을 확인해 주세요.',
       sections: [
         { title: '방청 자격·신분증', items: [
           '방청일 기준 만 15세 이상만 입장할 수 있습니다.',
@@ -17,7 +16,6 @@
           '현장 사진·영상 촬영은 금지됩니다.'
         ] },
         { title: '추가 안내', items: [
-          '등록한 한국 휴대전화 번호로 최종 입장 안내 문자를 별도로 한 번 더 보내드립니다. 문자를 반드시 확인해 주세요. 한국 번호가 없는 경우 등록된 이메일 또는 X DM을 확인해 주세요.',
           '안내에 필요한 연락처가 변경되거나 참석이 어려워지면 support@muniverse.io로 알려 주세요.'
         ] }
       ]
@@ -25,7 +23,6 @@
     en: {
       title: '2026 MBC Drama Awards attendance guide',
       intro: 'Please review the eligibility and identity requirements.',
-      notice: 'Winners must check the separate final entry SMS for the venue and entry time. If you do not have a Korean number, check your registered email or X DM.',
       sections: [
         { title: 'Eligibility and ID', items: [
           'You must be at least 15 on the attendance date.',
@@ -38,7 +35,6 @@
           'Photo and video recording are prohibited.'
         ] },
         { title: 'Further notice', items: [
-          'We will send another final entry SMS to your registered Korean mobile number. You must check it. If you do not have a Korean number, check your registered email or X DM.',
           'If your contact details change or you cannot attend, tell us at support@muniverse.io.'
         ] }
       ]
@@ -46,7 +42,6 @@
     ja: {
       title: '2026 MBC演技大賞 観覧案内',
       intro: '観覧資格と本人確認の条件をご確認ください。',
-      notice: '本当選者は会場と入場時間を記載した最終入場案内のSMSを必ずご確認ください。韓国の電話番号がない場合は登録メールまたはXのDMをご確認ください。',
       sections: [
         { title: '観覧資格・身分証明書', items: [
           '観覧日時点で満15歳以上の方のみ入場できます。',
@@ -59,7 +54,6 @@
           '会場内での写真・動画撮影は禁止です。'
         ] },
         { title: '追加のご案内', items: [
-          '登録された韓国の携帯電話番号に最終入場案内のSMSを別途もう一度お送りします。必ずご確認ください。韓国の番号がない場合は登録メールまたはXのDMをご確認ください。',
           '連絡先が変わった場合や参加できなくなった場合はsupport@muniverse.ioまでお知らせください。'
         ] }
       ]
@@ -67,7 +61,6 @@
     'zh-TW': {
       title: '2026 MBC演技大賞觀覽指南',
       intro: '請確認觀覽資格與身分核驗規定。',
-      notice: '正式中獎者務必查看另行發送的最終入場通知簡訊，以確認場地與入場時間。若無韓國號碼，請查看登記的電子郵件或X私訊。',
       sections: [
         { title: '觀覽資格與證件', items: [
           '觀覽當日須年滿15歲方可入場。',
@@ -80,7 +73,6 @@
           '現場禁止拍照與錄影。'
         ] },
         { title: '後續通知', items: [
-          '我們會向登記的韓國手機號碼另發一則最終入場通知簡訊，請務必查看。若無韓國號碼，請查看登記的電子郵件或X私訊。',
           '若聯絡方式變更或無法出席，請來信support@muniverse.io。'
         ] }
       ]
@@ -88,7 +80,6 @@
     'zh-CN': {
       title: '2026 MBC演技大赏观演指南',
       intro: '请确认观演资格与身份核验规定。',
-      notice: '正式中奖者务必查看另行发送的最终入场通知短信，以确认场地和入场时间。如无韩国号码，请查看登记的电子邮件或X私信。',
       sections: [
         { title: '观演资格与证件', items: [
           '观演当日须年满15周岁方可入场。',
@@ -101,7 +92,6 @@
           '现场禁止拍照和录像。'
         ] },
         { title: '后续通知', items: [
-          '我们会向登记的韩国手机号另发一条最终入场通知短信，请务必查看。如无韩国号码，请查看登记的电子邮件或X私信。',
           '如联系方式变更或无法出席，请联系support@muniverse.io。'
         ] }
       ]
@@ -122,7 +112,6 @@
       container.setAttribute('aria-label', guide.title);
       add(container, 'h2', guide.title);
       add(container, 'p', guide.intro, 'annual-guidance-intro');
-      add(container, 'p', guide.notice, 'annual-guidance-sms');
       for (const section of guide.sections) {
         const group = add(container, 'div', '', 'annual-guidance-group');
         add(group, 'h3', section.title);

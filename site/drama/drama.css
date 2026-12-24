@@ -137,19 +137,18 @@ html[lang="en"] .attendance-compact[data-attendee-program="drama_awards"] .drama
   border-radius: 14px;
   background: linear-gradient(135deg, #211d1a, #172238 80%);
   color: #f4e7d0;
+  text-align: center;
 }
 .attendance-compact[data-attendee-program="drama_awards"] .annual-winner-notice strong {
   display: block;
   color: #f5d89c;
   font-size: 16px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-.attendance-compact[data-attendee-program="drama_awards"] .annual-winner-notice p {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.attendance-compact[data-attendee-program="drama_awards"] .annual-winner-notice [data-annual-event] {
-  white-space: pre-line;
+html:not([data-show-event-date="true"]) .attendance-compact[data-attendee-program="drama_awards"] .annual-winner-notice .annual-event-details {
+  display: none;
 }
 .attendance-compact[data-attendee-program="drama_awards"][data-selection-type="reserve"] .annual-winner-notice {
   display: none;
@@ -413,9 +412,8 @@ html[lang="en"] .attendance-compact[data-attendee-program="drama_awards"] .drama
 }
 .attendance-compact[data-attendee-program="drama_awards"] .annual-result-banner > p {
   margin: 8px 0 0;
-  color: #f2d39b;
-  font-size: 14px;
-  font-weight: 700;
+  color: #d1d9e6;
+  font-size: 13px;
   line-height: 1.55;
   word-break: keep-all;
 }
