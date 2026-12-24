@@ -413,8 +413,9 @@ html[lang="en"] .attendance-compact[data-attendee-program="drama_awards"] .drama
 }
 .attendance-compact[data-attendee-program="drama_awards"] .annual-result-banner > p {
   margin: 8px 0 0;
-  color: #d1d9e6;
-  font-size: 13px;
+  color: #f2d39b;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.55;
   word-break: keep-all;
 }

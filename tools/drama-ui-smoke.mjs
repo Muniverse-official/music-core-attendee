@@ -113,8 +113,10 @@ try {
   await page.locator('#nickname').fill('Drama Winner');
   await page.locator('#verifyBtn').click();
   await page.locator('#step2').waitFor({ state: 'visible' });
+  assert.match(await page.locator('[data-annual-result-desc]').innerText(), /최종.*문자.*반드시/);
+  assert.match(await page.locator('[data-annual-notice-title]').first().innerText(), /최종.*문자.*필수/);
   const guidance = await page.locator('#step2 .annual-guidance').innerText();
-  assert.match(guidance, /만 15세.*실물 신분증 원본.*여권 원본.*별도로 한 번 더/s);
+  assert.match(guidance, /문자를 반드시 확인.*만 15세.*실물 신분증 원본.*여권 원본.*별도로 한 번 더/s);
   assert.doesNotMatch(guidance, /17:30|19:00|일산|드림센터/);
   assert.match(await page.locator('#privacyText').innerText(), /㈜티앤케이팩토리.*X 계정.*종료 후 즉시 파기/s);
   assert.equal(await page.locator('#step2 .annual-guidance-group').count(), 3);
@@ -125,6 +127,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${language}: horizontal overflow`);
     assert.match(await page.locator('#privacyText').innerText(), /Muniverse|뮤니버스/);
     assert.equal(await page.locator('#step2 .annual-guidance-group').count(), 3);
+    assert.match(await page.locator('#step2 .annual-guidance-sms').innerText(), { en: /must check/, ja: /必ずご確認/, 'zh-TW': /務必查看/, 'zh-CN': /务必查看/, ko: /반드시 확인/ }[language]);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#name').fill('Drama QA');
@@ -134,6 +137,7 @@ try {
   await page.locator('.consent-card').click();
   await page.locator('#submitBtn').click();
   await page.locator('#done').waitFor({ state: 'visible' });
+  assert.match(await page.locator('#doneSub').innerText(), /최종.*문자.*반드시/);
   assert.match(await page.locator('#done .annual-guidance').innerText(), /여권 원본/);
   assert(requests.some(r => r.action === 'submit'));
   const admin = await context.newPage();
